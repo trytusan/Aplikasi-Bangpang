@@ -16,7 +16,7 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  int _selectedFilter = 0; // 0: Semua, 1: PBP Normal, 2: Pengganti SPTJM, 3: Perwakilan KK
+  int _selectedFilter = 0; // 0: Semua, 1: PBP Normal, 2: Pengganti SPTJM, 3: Perwakilan KK, 4: Kolektif 3T
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
@@ -26,27 +26,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.dispose();
   }
 
-  void _showBastDetail({
-    required String bastNo,
-    required String nama,
-    required String nik,
-    required String pbp,
-    required String waktu,
-    required String jenis,
-    required String imageUrl,
-  }) {
+  void _showBastDetail(BastRecord record) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => BastDetailSheet(
-        bastNo: bastNo,
-        nama: nama,
-        nik: nik,
-        pbp: pbp,
-        waktu: waktu,
-        jenis: jenis,
-        imageUrl: imageUrl,
+        bastNo: record.bastNo,
+        nama: record.nama,
+        nik: record.nik,
+        noKk: record.noKk,
+        pbp: record.pbpNo,
+        waktu: record.waktu,
+        jenis: record.jenis,
+        lokasi: record.lokasi,
+        imageUrl: record.imageUrl,
+        ktpPhotoUrl: record.ktpPhotoUrl,
+        kolektifVerificationPhotoUrl: record.kolektifVerificationPhotoUrl,
+        replacedName: record.replacedName,
+        representativeName: record.representativeName,
+        verificationNote: record.verificationNote,
       ),
     );
   }
@@ -72,6 +71,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             final normalCount = repo.normalCount;
             final replacementCount = repo.replacementCount;
             final representativeCount = repo.representativeCount;
+            final kolektifCount = repo.kolektifCount;
 
             // Logika Penyaringan Kategori & Pencarian
             final filtered = allRecords.where((r) {
@@ -79,6 +79,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               if (_selectedFilter == 1 && !r.jenis.contains('NORMAL')) return false;
               if (_selectedFilter == 2 && !r.jenis.contains('PENGGANTI')) return false;
               if (_selectedFilter == 3 && !r.jenis.contains('PERWAKILAN')) return false;
+              if (_selectedFilter == 4 && !r.jenis.contains('KOLEKTIF') && !r.jenis.contains('3T')) return false;
 
               // 2. Filter Pencarian Teks
               if (query.isNotEmpty) {
@@ -86,9 +87,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 final matchNik = r.nik.contains(query);
                 final matchBast = r.bastNo.toLowerCase().contains(query);
                 final matchPbp = r.pbpNo.contains(query);
+                final matchJenis = r.jenis.toLowerCase().contains(query);
                 final matchReplaced = r.replacedName != null && r.replacedName!.toLowerCase().contains(query);
+                final matchRep =
+                    r.representativeName != null && r.representativeName!.toLowerCase().contains(query);
 
-                if (!matchName && !matchNik && !matchBast && !matchPbp && !matchReplaced) {
+                if (!matchName &&
+                    !matchNik &&
+                    !matchBast &&
+                    !matchPbp &&
+                    !matchJenis &&
+                    !matchReplaced &&
+                    !matchRep) {
                   return false;
                 }
               }
@@ -106,6 +116,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   normalCount: normalCount,
                   replacementCount: replacementCount,
                   representativeCount: representativeCount,
+                  kolektifCount: kolektifCount,
                 ),
 
                 // Search Bar Input Modern
@@ -261,15 +272,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 final item = filtered[index];
                                 return HistoryCardDynamic(
                                   record: item,
-                                  onViewDetail: () => _showBastDetail(
-                                    bastNo: item.bastNo,
-                                    nama: item.nama,
-                                    nik: item.nik,
-                                    pbp: item.pbpNo,
-                                    waktu: item.waktu,
-                                    jenis: item.jenis,
-                                    imageUrl: item.imageUrl,
-                                  ),
+                                  onViewDetail: () => _showBastDetail(item),
                                 );
                               },
                             ),

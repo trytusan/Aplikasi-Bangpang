@@ -35,6 +35,23 @@ class _DeliveryTypeScreenState extends State<DeliveryTypeScreen> {
     }
   }
 
+  String get _selectedDeliveryTypeCode {
+    switch (_selectedOption) {
+      case 'NORMAL':
+        return 'PBP NORMAL';
+      case '1KK':
+        return 'PERWAKILAN (1 KK)';
+      case 'BEDAKK':
+        return 'PERWAKILAN (BEDA KK)';
+      case 'PENGGANTI':
+        return 'ALUR PENGGANTI (SPTJM)';
+      case 'KOLEKTIF':
+        return 'KOLEKTIF DAERAH 3T';
+      default:
+        return 'PBP NORMAL';
+    }
+  }
+
   Color get _selectedAccentColor {
     switch (_selectedOption) {
       case 'NORMAL':
@@ -254,7 +271,11 @@ class _DeliveryTypeScreenState extends State<DeliveryTypeScreen> {
                   } else {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => QrScannerScreen(
+                          deliveryType: _selectedDeliveryTypeCode,
+                        ),
+                      ),
                     );
                   }
                 },

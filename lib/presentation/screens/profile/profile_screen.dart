@@ -41,7 +41,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _handleSyncNow() {
     final pendingCount = _alreadySynced ? 0 : BastRepository.instance.distributedCount;
     final photoCount = pendingCount * 2;
-    final signatureCount = pendingCount;
 
     if (pendingCount == 0) {
       CenterAlert.show(
@@ -74,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Mengunggah $photoCount berkas foto KPM dan $signatureCount tanda tangan digital ke server cloud BULOG...',
+                  'Mengunggah $photoCount berkas foto dokumentasi geotag KPM ke server cloud BULOG...',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.3),
                 ),
@@ -92,7 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       CenterAlert.showSuccess(
         context,
         title: 'Sinkronisasi Berhasil',
-        message: '$pendingCount berkas BAST ($photoCount foto KPM & $signatureCount TTD) telah tersinkronisasi ke server pusat.',
+        message: '$pendingCount berkas BAST ($photoCount foto dokumentasi KPM) telah tersinkronisasi ke server pusat.',
       );
     });
   }

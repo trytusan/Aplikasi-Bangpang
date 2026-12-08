@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'delivery_photo_guidance.dart';
 
 class CameraCaptureDialog extends StatefulWidget {
   final String title;
   final String guideText;
   final ValueChanged<String> onPhotoCaptured;
   final bool isKtp;
+  final DeliveryPhotoGuidance? guidance;
 
   const CameraCaptureDialog({
     super.key,
@@ -14,6 +16,7 @@ class CameraCaptureDialog extends StatefulWidget {
     required this.guideText,
     required this.onPhotoCaptured,
     this.isKtp = false,
+    this.guidance,
   });
 
   @override
@@ -267,10 +270,39 @@ class _CameraCaptureDialogState extends State<CameraCaptureDialog> {
                 color: const Color(0xFF0F172A),
                 child: Column(
                   children: [
+                    if (widget.guidance != null) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: widget.guidance!.badgeBgColor,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: widget.guidance!.badgeBorderColor),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(widget.guidance!.badgeIcon, size: 13, color: widget.guidance!.badgeTextColor),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                widget.guidance!.badgeLabel,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  color: widget.guidance!.badgeTextColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     Text(
                       widget.guideText,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 10.5, color: Color(0xFFCBD5E1), fontWeight: FontWeight.w600, height: 1.35),
                     ),
                     const SizedBox(height: 12),
                     Row(

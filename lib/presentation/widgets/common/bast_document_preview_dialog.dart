@@ -13,7 +13,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
   final String jenis;
   final String alamat;
   final String imageUrl;
-  final List<Offset?>? signaturePoints;
+  final String? kolektifVerificationPhotoUrl;
 
   const BastDocumentPreviewDialog({
     super.key,
@@ -26,7 +26,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
     required this.jenis,
     this.alamat = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali, Kec. Buleleng',
     this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-    this.signaturePoints,
+    this.kolektifVerificationPhotoUrl,
   });
 
   static Future<void> show(
@@ -40,7 +40,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
     required String jenis,
     String alamat = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali, Kec. Buleleng',
     String imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-    List<Offset?>? signaturePoints,
+    String? kolektifVerificationPhotoUrl,
   }) {
     HapticFeedback.mediumImpact();
     return showDialog(
@@ -56,7 +56,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
         jenis: jenis,
         alamat: alamat,
         imageUrl: imageUrl,
-        signaturePoints: signaturePoints,
+        kolektifVerificationPhotoUrl: kolektifVerificationPhotoUrl,
       ),
     );
   }
@@ -315,7 +315,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
 
-                      // AREA TANDA TANGAN PENYERAHAN
+                      // AREA PENGESAHAN & VERIFIKASI PENYERAHAN (NON-TTD)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -330,7 +330,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 Container(
-                                  height: 48,
+                                  height: 52,
                                   width: double.infinity,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
@@ -339,7 +339,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
                                     color: const Color(0xFFF8FAFC),
                                   ),
                                   child: const Text(
-                                    'TERTANDA DIGITAL\nBULOG CADANGAN PANGAN',
+                                    'TERVERIFIKASI DIGITAL\nBULOG CADANGAN PANGAN',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.w900, color: Color(0xFF1E3A8A)),
                                   ),
@@ -355,42 +355,61 @@ class BastDocumentPreviewDialog extends StatelessWidget {
                           ),
                           const SizedBox(width: 14),
 
-                          // Kolom Penerima
+                          // Kolom Verifikasi Penerima / Kamera Kolektif
                           Expanded(
                             child: Column(
                               children: [
-                                const Text(
-                                  'Penerima Manfaat (KPM)\n/ Yang Mewakili Sah',
+                                Text(
+                                  (kolektifVerificationPhotoUrl != null && kolektifVerificationPhotoUrl!.isNotEmpty)
+                                      ? 'Verifikasi Kamera Kolektif\n(Kepala Dusun / 3T)'
+                                      : 'Penerima Manfaat (KPM)\n/ Yang Mewakili Sah',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
+                                  style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
                                 ),
                                 const SizedBox(height: 8),
                                 Container(
-                                  height: 48,
+                                  height: 52,
                                   width: double.infinity,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                                    border: Border.all(color: const Color(0xFFA7F3D0)),
                                     borderRadius: BorderRadius.circular(6),
-                                    color: const Color(0xFFF8FAFC),
+                                    color: const Color(0xFFECFDF5),
                                   ),
-                                  child: signaturePoints != null && signaturePoints!.isNotEmpty
+                                  child: kolektifVerificationPhotoUrl != null && kolektifVerificationPhotoUrl!.isNotEmpty
                                       ? ClipRRect(
-                                          borderRadius: BorderRadius.circular(6),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(4.0),
-                                            child: CustomPaint(
-                                              size: const Size(double.infinity, 40),
-                                              painter: DocumentSignaturePainter(
-                                                points: signaturePoints!,
-                                                fit: true,
+                                          borderRadius: BorderRadius.circular(5),
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              BanpangImage(
+                                                imagePath: kolektifVerificationPhotoUrl!,
+                                                fit: BoxFit.cover,
                                               ),
-                                            ),
+                                              Align(
+                                                alignment: Alignment.bottomCenter,
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  color: Colors.black.withValues(alpha: 0.72),
+                                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                                  child: const Text(
+                                                    '✓ KAMERA KOLEKTIF SAH',
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: 7,
+                                                      fontWeight: FontWeight.w900,
+                                                      color: Color(0xFF34D399),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         )
                                       : const Text(
-                                          'TERTANDA TANGAN SAH',
-                                          style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Color(0xFF059669)),
+                                          'TERVERIFIKASI FOTO\n& GEOTAG SAH',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.w900, color: Color(0xFF059669)),
                                         ),
                                 ),
                                 const SizedBox(height: 4),
@@ -563,96 +582,4 @@ class BastDocumentPreviewDialog extends StatelessWidget {
       ),
     );
   }
-}
-
-class DocumentSignaturePainter extends CustomPainter {
-  final List<Offset?> points;
-  final bool fit;
-
-  DocumentSignaturePainter({
-    required this.points,
-    this.fit = true,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (points.isEmpty) return;
-
-    final paint = Paint()
-      ..color = const Color(0xFF0F172A)
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 2.0;
-
-    if (!fit) {
-      for (int i = 0; i < points.length - 1; i++) {
-        if (points[i] != null && points[i + 1] != null) {
-          canvas.drawLine(points[i]!, points[i + 1]!, paint);
-        } else if (points[i] != null && points[i + 1] == null) {
-          canvas.drawCircle(points[i]!, 1.0, paint);
-        }
-      }
-      return;
-    }
-
-    final validPoints = points.whereType<Offset>().toList();
-    if (validPoints.isEmpty) return;
-
-    double minX = validPoints.first.dx;
-    double maxX = validPoints.first.dx;
-    double minY = validPoints.first.dy;
-    double maxY = validPoints.first.dy;
-
-    for (final p in validPoints) {
-      if (p.dx < minX) minX = p.dx;
-      if (p.dx > maxX) maxX = p.dx;
-      if (p.dy < minY) minY = p.dy;
-      if (p.dy > maxY) maxY = p.dy;
-    }
-
-    final origWidth = maxX - minX;
-    final origHeight = maxY - minY;
-
-    const padding = 4.0;
-    final availWidth = size.width - (padding * 2);
-    final availHeight = size.height - (padding * 2);
-
-    if (availWidth <= 0 || availHeight <= 0) return;
-
-    double scale = 1.0;
-    if (origWidth > 0 && origHeight > 0) {
-      final scaleX = availWidth / origWidth;
-      final scaleY = availHeight / origHeight;
-      scale = scaleX < scaleY ? scaleX : scaleY;
-    }
-
-    final scaledWidth = origWidth * scale;
-    final scaledHeight = origHeight * scale;
-    final offsetX = padding + (availWidth - scaledWidth) / 2 - (minX * scale);
-    final offsetY = padding + (availHeight - scaledHeight) / 2 - (minY * scale);
-
-    paint.strokeWidth = (2.0 * scale).clamp(1.2, 2.2);
-
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
-
-    for (int i = 0; i < points.length - 1; i++) {
-      final p1 = points[i];
-      final p2 = points[i + 1];
-
-      if (p1 != null && p2 != null) {
-        final sp1 = Offset(p1.dx * scale + offsetX, p1.dy * scale + offsetY);
-        final sp2 = Offset(p2.dx * scale + offsetX, p2.dy * scale + offsetY);
-        canvas.drawLine(sp1, sp2, paint);
-      } else if (p1 != null && p2 == null) {
-        final sp1 = Offset(p1.dx * scale + offsetX, p1.dy * scale + offsetY);
-        canvas.drawCircle(sp1, paint.strokeWidth / 2, paint);
-      }
-    }
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant DocumentSignaturePainter oldDelegate) => true;
 }

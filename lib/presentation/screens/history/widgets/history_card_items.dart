@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../data/repositories/bast_repository.dart';
+import '../../../widgets/common/banpang_image.dart';
 
 class HistoryCardDynamic extends StatelessWidget {
   final BastRecord record;
@@ -14,20 +15,35 @@ class HistoryCardDynamic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isReplacement = record.jenis.contains('PENGGANTI');
-    final bool isRepresentative = record.jenis.contains('PERWAKILAN');
+    final String jenisUpper = record.jenis.toUpperCase();
+    final bool isReplacement = jenisUpper.contains('PENGGANTI');
+    final bool isBedaKk = jenisUpper.contains('BEDA KK');
+    final bool isRepresentative = jenisUpper.contains('PERWAKILAN');
+    final bool isKolektif = jenisUpper.contains('KOLEKTIF') || jenisUpper.contains('3T');
 
     final Color accentColor = isReplacement
-        ? const Color(0xFFE88B00)
-        : (isRepresentative ? const Color(0xFF2563EB) : const Color(0xFF059669));
+        ? const Color(0xFFE11D48)
+        : (isBedaKk
+            ? const Color(0xFF7C3AED)
+            : (isRepresentative
+                ? const Color(0xFF2563EB)
+                : (isKolektif ? const Color(0xFF059669) : const Color(0xFFE88B00))));
 
     final Color tagBgColor = isReplacement
-        ? const Color(0xFFFFFBEB)
-        : (isRepresentative ? const Color(0xFFEFF6FF) : const Color(0xFFEFF6FF));
+        ? const Color(0xFFFFF1F2)
+        : (isBedaKk
+            ? const Color(0xFFF3E8FF)
+            : (isRepresentative
+                ? const Color(0xFFEFF6FF)
+                : (isKolektif ? const Color(0xFFECFDF5) : const Color(0xFFFEF3C7))));
 
     final Color tagTextColor = isReplacement
-        ? const Color(0xFFB45309)
-        : (isRepresentative ? const Color(0xFF1E3A8A) : const Color(0xFF1E3A8A));
+        ? const Color(0xFFBE123C)
+        : (isBedaKk
+            ? const Color(0xFF6B21A8)
+            : (isRepresentative
+                ? const Color(0xFF1D4ED8)
+                : (isKolektif ? const Color(0xFF047857) : const Color(0xFFB45309))));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -125,6 +141,22 @@ class HistoryCardDynamic extends StatelessWidget {
                             ),
                           ),
                         ],
+                        if (record.representativeName != null) ...[
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: tagBgColor,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              isKolektif
+                                  ? 'Penanggung Jawab: ${record.representativeName}'
+                                  : 'Diwakilkan: ${record.representativeName}',
+                              style: TextStyle(fontSize: 10, color: tagTextColor, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -138,7 +170,7 @@ class HistoryCardDynamic extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                           image: DecorationImage(
-                            image: NetworkImage(record.imageUrl),
+                            image: banpangImageProvider(record.imageUrl),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -153,10 +185,10 @@ class HistoryCardDynamic extends StatelessWidget {
                             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(9)),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 1),
-                          child: const Text(
-                            'GEOTAG OK',
+                          child: Text(
+                            isKolektif ? 'KAMERA OK' : 'GEOTAG OK',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF34D399), fontSize: 7.5, fontWeight: FontWeight.w900),
+                            style: const TextStyle(color: Color(0xFF34D399), fontSize: 7.5, fontWeight: FontWeight.w900),
                           ),
                         ),
                       ),

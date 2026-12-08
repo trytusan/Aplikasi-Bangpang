@@ -5,7 +5,7 @@ class DeliveryInfo extends StatelessWidget {
 
   const DeliveryInfo({
     super.key,
-    this.text = 'Pastikan fisik KTP/KK asli diperiksa secara seksama sebelum mengambil dokumentasi foto geotag & tanda tangan di tahap akhir.',
+    this.text = 'Pastikan fisik KTP/KK asli diperiksa secara seksama sebelum mengambil dokumentasi foto geotag di tahap akhir.',
   });
 
   @override

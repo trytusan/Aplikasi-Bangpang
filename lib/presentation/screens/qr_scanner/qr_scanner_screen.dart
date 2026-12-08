@@ -10,7 +10,12 @@ import 'widgets/kpm_verified.dart';
 import 'widgets/qr_tab_switcher.dart';
 
 class QrScannerScreen extends StatefulWidget {
-  const QrScannerScreen({super.key});
+  final String deliveryType;
+
+  const QrScannerScreen({
+    super.key,
+    this.deliveryType = 'PBP NORMAL',
+  });
 
   @override
   State<QrScannerScreen> createState() => _QrScannerScreenState();
@@ -470,6 +475,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       MaterialPageRoute(
                         builder: (_) => CameraGeotagScreen(
                           kpm: _selectedKpm,
+                          deliveryType: widget.deliveryType,
                         ),
                       ),
                     );

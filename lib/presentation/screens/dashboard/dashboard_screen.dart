@@ -67,7 +67,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     DashboardMenu(
                       icon: Icons.how_to_reg_rounded,
                       title: 'Penyerahan PBP',
-                      description: 'Verifikasi identitas KPM, foto geotagging & TTD digital',
+                      description: 'Verifikasi identitas KPM & foto dokumentasi geotagging',
                       iconGradient: const LinearGradient(
                         colors: [Color(0xFFE88B00), Color(0xFFF59E0B)],
                         begin: Alignment.topLeft,

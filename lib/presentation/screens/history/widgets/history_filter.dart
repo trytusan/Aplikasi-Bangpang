@@ -8,6 +8,7 @@ class HistoryFilter extends StatelessWidget {
   final int normalCount;
   final int replacementCount;
   final int representativeCount;
+  final int kolektifCount;
 
   const HistoryFilter({
     super.key,
@@ -17,6 +18,7 @@ class HistoryFilter extends StatelessWidget {
     this.normalCount = 0,
     this.replacementCount = 0,
     this.representativeCount = 0,
+    this.kolektifCount = 0,
   });
 
   @override
@@ -57,6 +59,14 @@ class HistoryFilter extends StatelessWidget {
               countColor: const Color(0xFF3B82F6),
               isSelected: selectedFilter == 3,
               onTap: () => onSelectFilter(3),
+            ),
+            const SizedBox(width: 8),
+            _filterTab(
+              label: 'Kolektif 3T',
+              count: '$kolektifCount',
+              countColor: const Color(0xFF059669),
+              isSelected: selectedFilter == 4,
+              onTap: () => onSelectFilter(4),
             ),
           ],
         ),

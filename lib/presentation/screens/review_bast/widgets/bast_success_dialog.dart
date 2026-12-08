@@ -9,7 +9,7 @@ class BastSuccessDialog extends StatelessWidget {
   final String deliveryType;
   final String address;
   final String imageUrl;
-  final List<Offset?>? signaturePoints;
+  final String? kolektifVerificationPhotoUrl;
 
   const BastSuccessDialog({
     super.key,
@@ -19,7 +19,7 @@ class BastSuccessDialog extends StatelessWidget {
     this.deliveryType = 'Alur Pengganti (SPTJM Sah)',
     this.address = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali',
     this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-    this.signaturePoints,
+    this.kolektifVerificationPhotoUrl,
   });
 
   @override
@@ -57,7 +57,7 @@ class BastSuccessDialog extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Data BAST telah diverifikasi, ditandatangani, dan berhasil disinkronkan ke server pusat BULOG.',
+              'Data BAST telah diverifikasi dengan dokumentasi foto geotag dan berhasil disinkronkan ke server pusat BULOG.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11, color: Color(0xFF64748B), height: 1.3),
             ),
@@ -142,7 +142,7 @@ class BastSuccessDialog extends StatelessWidget {
                     jenis: deliveryType,
                     alamat: address,
                     imageUrl: imageUrl,
-                    signaturePoints: signaturePoints,
+                    kolektifVerificationPhotoUrl: kolektifVerificationPhotoUrl,
                   );
                 },
                 icon: const Icon(Icons.picture_as_pdf_rounded, size: 18, color: Color(0xFFFDE68A)),

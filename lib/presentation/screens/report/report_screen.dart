@@ -124,7 +124,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 child: Icon(Icons.picture_as_pdf, color: Color(0xFFDC2626)),
               ),
               title: const Text('Dokumen PDF Resmi (.PDF)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-              subtitle: const Text('Lengkap dengan tanda tangan, geotag & rekap foto BAST', style: TextStyle(fontSize: 10)),
+              subtitle: const Text('Lengkap dengan verifikasi kamera, geotag & rekap foto BAST', style: TextStyle(fontSize: 10)),
               onTap: () {
                 Navigator.pop(ctx);
                 CenterAlert.showSuccess(

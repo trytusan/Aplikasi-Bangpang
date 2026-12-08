@@ -21,7 +21,6 @@ class OfflineSync extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int photoCount = pendingCount * 2;
-    final int signatureCount = pendingCount;
     final bool hasPending = pendingCount > 0;
 
     return Column(
@@ -98,7 +97,7 @@ class OfflineSync extends StatelessWidget {
                         const Text('Sinkronisasi Manual & Cache', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
                         Text(
                           hasPending
-                              ? '$pendingCount data BAST ($photoCount berkas foto & $signatureCount TTD) tersimpan di memori lokal.'
+                              ? '$pendingCount data BAST ($photoCount berkas foto geotag) tersimpan di memori lokal.'
                               : 'Semua data BAST telah tersinkronisasi. Antrean memori bersih.',
                           style: const TextStyle(fontSize: 9.5, color: Color(0xFF64748B), height: 1.25),
                         ),

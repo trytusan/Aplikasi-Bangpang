@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../widgets/common/banpang_image.dart';
+import 'delivery_photo_guidance.dart';
 
 class KtpPhotoCard extends StatelessWidget {
   final String imageUrl;
+  final DeliveryPhotoGuidance guidance;
   final VoidCallback? onRetake;
   final VoidCallback? onTapPreview;
 
   const KtpPhotoCard({
     super.key,
     this.imageUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+    required this.guidance,
     this.onRetake,
     this.onTapPreview,
   });
@@ -78,7 +81,36 @@ class KtpPhotoCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+
+          // Status Alur Penyerahan (Normal / Perwakilan / Pengganti / Kolektif)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: guidance.badgeBgColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: guidance.badgeBorderColor),
+            ),
+            child: Row(
+              children: [
+                Icon(guidance.badgeIcon, size: 15, color: guidance.badgeTextColor),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    guidance.ktpRoleLabel,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      color: guidance.badgeTextColor,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
 
           // Bingkai Foto & Watermark Geotag
           GestureDetector(
@@ -205,6 +237,36 @@ class KtpPhotoCard extends StatelessWidget {
                   child: Text(
                     'Terverifikasi Otomatis (OCR Valid)',
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF065F46)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Keterangan Bahasa Penjelasan Foto KTP / KK
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, size: 15, color: guidance.accentColor),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    guidance.ktpExplanation,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF475569),
+                      height: 1.38,
+                    ),
                   ),
                 ),
               ],

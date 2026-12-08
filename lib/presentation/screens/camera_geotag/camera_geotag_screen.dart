@@ -8,6 +8,7 @@ import '../../widgets/common/center_alert.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../review_bast/review_bast_screen.dart';
 import 'widgets/camera_capture_dialog.dart';
+import 'widgets/delivery_photo_guidance.dart';
 import 'widgets/gps_subbar.dart';
 import 'widgets/kpm_summary.dart';
 import 'widgets/ktp_photo_card.dart';
@@ -31,6 +32,7 @@ class CameraGeotagScreen extends StatefulWidget {
 
 class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
   late KpmModel _currentKpm;
+  late final DeliveryPhotoGuidance _guidance;
   String _ktpPhotoUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600';
   String _recipientPhotoUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600';
 
@@ -38,6 +40,7 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
   void initState() {
     super.initState();
     _currentKpm = widget.kpm ?? KpmModel.sampleData.first;
+    _guidance = DeliveryPhotoGuidance.fromDeliveryType(widget.deliveryType);
   }
 
   void _showCaptureOptions(String title, String guide, bool isKtp, ValueChanged<String> onCaptured) {
@@ -92,15 +95,59 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        isKtp ? 'Foto dokumen fisik identitas penerima KPM' : 'Foto penyerahan fisik beras bersama penerima',
-                        style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                        isKtp ? _guidance.ktpRoleLabel : _guidance.recipientRoleLabel,
+                        style: TextStyle(fontSize: 10.5, color: _guidance.badgeTextColor, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
+
+            // Kotak Keterangan Penjelasan Alur Foto
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: _guidance.badgeBgColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _guidance.badgeBorderColor),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(_guidance.badgeIcon, size: 16, color: _guidance.badgeTextColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Alur: ${_guidance.badgeLabel}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            color: _guidance.badgeTextColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isKtp ? _guidance.ktpExplanation : _guidance.recipientExplanation,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: Color(0xFF334155),
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
 
             // Opsi 1: Buka Kamera Fisik HP Asli
             _captureOptionTile(
@@ -295,6 +342,7 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
         title: title,
         guideText: guide,
         isKtp: isKtp,
+        guidance: _guidance,
         onPhotoCaptured: (newUrl) {
           onCaptured(newUrl);
           CenterAlert.showSuccess(
@@ -409,10 +457,11 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                     // Foto KTP Card
                     KtpPhotoCard(
                       imageUrl: _ktpPhotoUrl,
+                      guidance: _guidance,
                       onRetake: () {
                         _showCaptureOptions(
                           'Ambil Foto Fisik KTP/KK',
-                          'Posisikan KTP / KK berada di dalam kotak bingkai oranye dan teks NIK terbaca jelas.',
+                          _guidance.ktpCameraGuide,
                           true,
                           (newUrl) => setState(() => _ktpPhotoUrl = newUrl),
                         );
@@ -424,10 +473,11 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                     // Foto Penerima Card
                     RecipientPhotoCard(
                       imageUrl: _recipientPhotoUrl,
+                      guidance: _guidance,
                       onRetake: () {
                         _showCaptureOptions(
                           'Ambil Foto Penerima Bersama Beras',
-                          'Pastikan wajah penerima dan karung 10kg Beras Bantuan terlihat jelas bersamaan.',
+                          _guidance.recipientCameraGuide,
                           false,
                           (newUrl) => setState(() => _recipientPhotoUrl = newUrl),
                         );
