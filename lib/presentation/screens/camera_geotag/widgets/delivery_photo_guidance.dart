@@ -131,7 +131,7 @@ class DeliveryPhotoGuidance {
           'Mode Normal (PBP Langsung): Posisikan KTP asli milik PBP langsung (bukan perwakilan) di dalam bingkai oranye hingga NIK & nama terbaca jelas.',
       recipientRoleLabel: 'PBP Langsung (Bukan Perwakilan) Memegang Beras',
       recipientExplanation:
-          'Foto diambil bersama PBP langsung (bukan perwakilan) sambil memegang karung beras bantuan 10 Kg. Pastikan wajah PBP dan karung beras tampak jelas.',
+          'Pastikan orang yang difoto sama dengan pemilik KTP dan terlihat bersama karung beras bantuan 10 kg. Wajah dan karung beras harus terlihat jelas.',
       recipientCameraGuide:
           'Mode Normal (PBP Langsung): Pastikan wajah PBP langsung (bukan perwakilan) dan karung 10 Kg Beras Bantuan terlihat jelas bersamaan.',
     );

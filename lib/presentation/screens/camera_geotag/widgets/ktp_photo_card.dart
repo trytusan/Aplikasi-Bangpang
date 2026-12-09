@@ -7,6 +7,7 @@ class KtpPhotoCard extends StatelessWidget {
   final String imageUrl;
   final DeliveryPhotoGuidance guidance;
   final VoidCallback? onRetake;
+  final VoidCallback? onPickGallery;
   final VoidCallback? onTapPreview;
 
   const KtpPhotoCard({
@@ -14,6 +15,7 @@ class KtpPhotoCard extends StatelessWidget {
     this.imageUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
     required this.guidance,
     this.onRetake,
+    this.onPickGallery,
     this.onTapPreview,
   });
 
@@ -274,24 +276,61 @@ class KtpPhotoCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // Tombol Ambil Ulang Foto
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: const Color(0xFFF8FAFC),
-                foregroundColor: const Color(0xFF1E3A8A),
-                side: const BorderSide(color: Color(0xFFE2E8F0)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          // Tombol Buka Kamera & Unggah Galeri (Seperti Pindai Undangan PBP)
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: SizedBox(
+                  height: 42,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1E3A8A),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      onRetake?.call();
+                    },
+                    icon: const Icon(Icons.camera_alt_rounded, size: 16),
+                    label: const Text(
+                      'Buka Kamera KTP',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
               ),
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                onRetake?.call();
-              },
-              icon: const Icon(Icons.camera_alt_rounded, size: 16),
-              label: const Text('Ambil Ulang Foto KTP', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: SizedBox(
+                  height: 42,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEFF6FF),
+                      foregroundColor: const Color(0xFF1E3A8A),
+                      side: const BorderSide(color: Color(0xFFBFDBFE)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      onPickGallery?.call();
+                    },
+                    icon: const Icon(Icons.photo_library_rounded, size: 16),
+                    label: const Text(
+                      'Galeri',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

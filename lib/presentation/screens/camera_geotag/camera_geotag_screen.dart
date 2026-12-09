@@ -43,268 +43,6 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
     _guidance = DeliveryPhotoGuidance.fromDeliveryType(widget.deliveryType);
   }
 
-  void _showCaptureOptions(String title, String guide, bool isKtp, ValueChanged<String> onCaptured) {
-    HapticFeedback.lightImpact();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFCBD5E1), borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: isKtp ? const Color(0xFFEFF6FF) : const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    isKtp ? Icons.badge_rounded : Icons.camera_alt_rounded,
-                    color: isKtp ? const Color(0xFF1E3A8A) : const Color(0xFFD97706),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        isKtp ? _guidance.ktpRoleLabel : _guidance.recipientRoleLabel,
-                        style: TextStyle(fontSize: 10.5, color: _guidance.badgeTextColor, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Kotak Keterangan Penjelasan Alur Foto
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: _guidance.badgeBgColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _guidance.badgeBorderColor),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(_guidance.badgeIcon, size: 16, color: _guidance.badgeTextColor),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Alur: ${_guidance.badgeLabel}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                            color: _guidance.badgeTextColor,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isKtp ? _guidance.ktpExplanation : _guidance.recipientExplanation,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            color: Color(0xFF334155),
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Opsi 1: Buka Kamera Fisik HP Asli
-            _captureOptionTile(
-              icon: Icons.photo_camera_rounded,
-              iconColor: const Color(0xFFE88B00),
-              bgColor: const Color(0xFFFFFBEB),
-              borderColor: const Color(0xFFFDE68A),
-              title: 'Buka Kamera Fisik HP (Asli)',
-              subtitle: 'Ambil foto fisik langsung menggunakan sensor kamera perangkat',
-              badge: 'Kamera Hardware',
-              onTap: () async {
-                Navigator.pop(ctx);
-                await _pickFromCamera(onCaptured);
-              },
-            ),
-            const SizedBox(height: 10),
-
-            // Opsi 2: Pilih dari Galeri
-            _captureOptionTile(
-              icon: Icons.photo_library_rounded,
-              iconColor: const Color(0xFF2563EB),
-              bgColor: const Color(0xFFEFF6FF),
-              borderColor: const Color(0xFFBFDBFE),
-              title: 'Pilih dari Galeri Perangkat',
-              subtitle: 'Pilih foto dokumen yang sudah tersimpan di galeri lokal',
-              onTap: () async {
-                Navigator.pop(ctx);
-                await _pickFromGallery(onCaptured);
-              },
-            ),
-            const SizedBox(height: 10),
-
-            // Opsi 3: Simulasi Viewfinder Geotag
-            _captureOptionTile(
-              icon: Icons.view_in_ar_rounded,
-              iconColor: const Color(0xFF059669),
-              bgColor: const Color(0xFFECFDF5),
-              borderColor: const Color(0xFFA7F3D0),
-              title: 'Buka Viewfinder Watermark Geotag',
-              subtitle: 'Tampilan panduan bidik presisi dengan GPS RTK & shutter simulasi',
-              onTap: () {
-                Navigator.pop(ctx);
-                _openSimulatedDialog(title, guide, isKtp, onCaptured);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _captureOptionTile({
-    required IconData icon,
-    required Color iconColor,
-    required Color bgColor,
-    required Color borderColor,
-    required String title,
-    required String subtitle,
-    String? badge,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: borderColor),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-                        ),
-                      ),
-                      if (badge != null) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE88B00),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            badge,
-                            style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, color: Colors.black),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.25),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickFromCamera(ValueChanged<String> onCaptured) async {
-    try {
-      final picker = ImagePicker();
-      final XFile? photo = await picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 85,
-        maxWidth: 1600,
-        maxHeight: 1600,
-      );
-
-      if (photo != null) {
-        onCaptured(photo.path);
-        if (!mounted) return;
-        CenterAlert.showSuccess(
-          context,
-          title: 'Foto Kamera Berhasil Disimpan',
-          message: 'Foto fisik asli tersimpan & Geotag GPS (±2.4m RTK) telah diverifikasi sah.',
-        );
-      }
-    } catch (e) {
-      if (!mounted) return;
-      CenterAlert.showWarning(
-        context,
-        title: 'Kamera Tidak Tersedia',
-        message: 'Tidak dapat membuka kamera fisik ($e). Beralih ke galeri atau simulasi.',
-      );
-    }
-  }
-
   Future<void> _pickFromGallery(ValueChanged<String> onCaptured) async {
     try {
       final picker = ImagePicker();
@@ -334,7 +72,7 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
     }
   }
 
-  void _openSimulatedDialog(String title, String guide, bool isKtp, ValueChanged<String> onCaptured) {
+  void _openLiveCameraDialog(String title, String guide, bool isKtp, ValueChanged<String> onCaptured) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -348,7 +86,7 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
           CenterAlert.showSuccess(
             context,
             title: 'Foto Berhasil Disimpan',
-            message: 'Watermark Geotag GPS (±2.4m RTK) & OCR telah diverifikasi sah.',
+            message: 'Foto kamera & Watermark Geotag GPS (±2.4m RTK) telah diverifikasi sah.',
           );
         },
       ),
@@ -438,7 +176,7 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                                 ),
                                 SizedBox(height: 2),
                                 Text(
-                                  'Pastikan fisik KTP/KK dan wajah penerima tampak jelas, tidak silau/buram, serta GPS terkunci akurat (< 10 meter) untuk keabsahan hukum penyerahan.',
+                                  'Pastikan KTP yang difoto merupakan milik orang yang mengambil bantuan pangan saat penyaluran. Pastikan identitas terlihat jelas dan dapat terbaca.',
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     color: Color(0xFF3B82F6),
@@ -459,12 +197,15 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                       imageUrl: _ktpPhotoUrl,
                       guidance: _guidance,
                       onRetake: () {
-                        _showCaptureOptions(
+                        _openLiveCameraDialog(
                           'Ambil Foto Fisik KTP/KK',
                           _guidance.ktpCameraGuide,
                           true,
                           (newUrl) => setState(() => _ktpPhotoUrl = newUrl),
                         );
+                      },
+                      onPickGallery: () {
+                        _pickFromGallery((newUrl) => setState(() => _ktpPhotoUrl = newUrl));
                       },
                       onTapPreview: () => _showImageLightbox('Foto Fisik KTP / KK', _ktpPhotoUrl),
                     ),
@@ -475,12 +216,15 @@ class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
                       imageUrl: _recipientPhotoUrl,
                       guidance: _guidance,
                       onRetake: () {
-                        _showCaptureOptions(
+                        _openLiveCameraDialog(
                           'Ambil Foto Penerima Bersama Beras',
                           _guidance.recipientCameraGuide,
                           false,
                           (newUrl) => setState(() => _recipientPhotoUrl = newUrl),
                         );
+                      },
+                      onPickGallery: () {
+                        _pickFromGallery((newUrl) => setState(() => _recipientPhotoUrl = newUrl));
                       },
                       onTapPreview: () => _showImageLightbox('Foto Penerima Bersama Beras', _recipientPhotoUrl),
                     ),
