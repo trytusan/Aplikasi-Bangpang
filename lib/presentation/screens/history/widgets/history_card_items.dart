@@ -20,6 +20,7 @@ class HistoryCardDynamic extends StatelessWidget {
     final bool isBedaKk = jenisUpper.contains('BEDA KK');
     final bool isRepresentative = jenisUpper.contains('PERWAKILAN');
     final bool isKolektif = jenisUpper.contains('KOLEKTIF') || jenisUpper.contains('3T');
+    final bool isPendingKolektifPhoto = record.isPendingKolektifPhoto;
 
     final Color accentColor = isReplacement
         ? const Color(0xFFE11D48)
@@ -91,17 +92,27 @@ class HistoryCardDynamic extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFECFDF5),
+                      color: isPendingKolektifPhoto ? const Color(0xFFFEF3C7) : const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                      border: Border.all(
+                        color: isPendingKolektifPhoto ? const Color(0xFFFDE68A) : const Color(0xFFA7F3D0),
+                      ),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF059669)),
-                        SizedBox(width: 4),
+                        Icon(
+                          isPendingKolektifPhoto ? Icons.pending_actions_rounded : Icons.check_circle_rounded,
+                          size: 12,
+                          color: isPendingKolektifPhoto ? const Color(0xFFD97706) : const Color(0xFF059669),
+                        ),
+                        const SizedBox(width: 4),
                         Text(
-                          'Diterima (Terverifikasi)',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF047857)),
+                          isPendingKolektifPhoto ? 'Menunggu Verif. Foto' : 'Diterima (Terverifikasi)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: isPendingKolektifPhoto ? const Color(0xFFB45309) : const Color(0xFF047857),
+                          ),
                         ),
                       ],
                     ),
@@ -186,9 +197,15 @@ class HistoryCardDynamic extends StatelessWidget {
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 1),
                           child: Text(
-                            isKolektif ? 'KAMERA OK' : 'GEOTAG OK',
+                            isPendingKolektifPhoto
+                                ? 'PERLU FOTO'
+                                : (isKolektif ? 'KAMERA OK' : 'GEOTAG OK'),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Color(0xFF34D399), fontSize: 7.5, fontWeight: FontWeight.w900),
+                            style: TextStyle(
+                              color: isPendingKolektifPhoto ? const Color(0xFFFBBF24) : const Color(0xFF34D399),
+                              fontSize: 7.5,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
                         ),
                       ),
@@ -266,13 +283,21 @@ class HistoryCardDynamic extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
-                      Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF059669)),
-                      SizedBox(width: 4),
+                      Icon(
+                        isPendingKolektifPhoto ? Icons.camera_alt_rounded : Icons.check_circle_rounded,
+                        size: 13,
+                        color: isPendingKolektifPhoto ? const Color(0xFFD97706) : const Color(0xFF059669),
+                      ),
+                      const SizedBox(width: 4),
                       Text(
-                        'Tersinkronisasi ke Pusat',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF059669)),
+                        isPendingKolektifPhoto ? 'Data Tersimpan (Perlu Foto)' : 'Tersinkronisasi ke Pusat',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: isPendingKolektifPhoto ? const Color(0xFFB45309) : const Color(0xFF059669),
+                        ),
                       ),
                     ],
                   ),
@@ -282,16 +307,24 @@ class HistoryCardDynamic extends StatelessWidget {
                       onViewDetail?.call();
                     },
                     borderRadius: BorderRadius.circular(8),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                       child: Row(
                         children: [
                           Text(
-                            'Lihat Detail BAST',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF1E3A8A)),
+                            isPendingKolektifPhoto ? 'Lengkapi Foto' : 'Lihat Detail BAST',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: isPendingKolektifPhoto ? const Color(0xFFD97706) : const Color(0xFF1E3A8A),
+                            ),
                           ),
-                          SizedBox(width: 2),
-                          Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF1E3A8A)),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 16,
+                            color: isPendingKolektifPhoto ? const Color(0xFFD97706) : const Color(0xFF1E3A8A),
+                          ),
                         ],
                       ),
                     ),
@@ -465,15 +498,15 @@ class HistoryCardNormal extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(Icons.access_time_rounded, size: 12, color: Color(0xFF64748B)),
                             SizedBox(width: 4),
                             Text('23 Juli 2025, 09:44 WITA', style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
                           ],
                         ),
-                        const SizedBox(width: 8),
-                        const Flexible(
+                        SizedBox(width: 8),
+                        Flexible(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

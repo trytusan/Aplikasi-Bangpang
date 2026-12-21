@@ -29,8 +29,8 @@ class BastRecord {
     required this.pbpNo,
     required this.waktu,
     required this.jenis,
-    this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-    this.ktpPhotoUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+    this.imageUrl = 'assets/images/contoh_penerima_beras.jpg',
+    this.ktpPhotoUrl = 'assets/images/contoh_ktp.jpg',
     this.kolektifVerificationPhotoUrl,
     this.lokasi = 'Banjar Bali, Buleleng',
     this.isSynced = true,
@@ -39,6 +39,40 @@ class BastRecord {
     this.verificationNote,
     this.isDummy = false,
   });
+
+  bool get isKolektif {
+    final upper = jenis.toUpperCase();
+    return upper.contains('KOLEKTIF') || upper.contains('3T');
+  }
+
+  bool get isPendingKolektifPhoto =>
+      isKolektif && (kolektifVerificationPhotoUrl == null || kolektifVerificationPhotoUrl!.isEmpty);
+
+  BastRecord copyWith({
+    String? kolektifVerificationPhotoUrl,
+    String? verificationNote,
+    bool? isSynced,
+  }) {
+    return BastRecord(
+      id: id,
+      bastNo: bastNo,
+      nama: nama,
+      nik: nik,
+      noKk: noKk,
+      pbpNo: pbpNo,
+      waktu: waktu,
+      jenis: jenis,
+      imageUrl: imageUrl,
+      ktpPhotoUrl: ktpPhotoUrl,
+      kolektifVerificationPhotoUrl: kolektifVerificationPhotoUrl ?? this.kolektifVerificationPhotoUrl,
+      lokasi: lokasi,
+      isSynced: isSynced ?? this.isSynced,
+      replacedName: replacedName,
+      representativeName: representativeName,
+      verificationNote: verificationNote ?? this.verificationNote,
+      isDummy: isDummy,
+    );
+  }
 }
 
 /// In-Memory Database Sementara (Menyimpan data dummy 5 fitur penyaluran + transaksi baru selama sesi aktif)
@@ -78,8 +112,8 @@ class BastRepository extends ChangeNotifier {
         pbpNo: '51080612047800',
         waktu: 'Hari ini, 09:42 WITA',
         jenis: 'PBP NORMAL',
-        imageUrl: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-        ktpPhotoUrl: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+        imageUrl: 'assets/images/contoh_penerima_beras.jpg',
+        ktpPhotoUrl: 'assets/images/contoh_ktp.jpg',
         lokasi: 'Banjar Dinas Bale Agung, RT 01, Banjar Bali',
         isSynced: true,
         verificationNote:
@@ -97,8 +131,8 @@ class BastRepository extends ChangeNotifier {
         pbpNo: '51080605037500',
         waktu: 'Hari ini, 09:55 WITA',
         jenis: 'PERWAKILAN (1 KK)',
-        imageUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600',
-        ktpPhotoUrl: 'https://images.unsplash.com/photo-1618042164219-62c820f10723?q=80&w=600',
+        imageUrl: 'assets/images/contoh_penerima_beras.jpg',
+        ktpPhotoUrl: 'assets/images/contoh_ktp.jpg',
         lokasi: 'Banjar Dinas Bale Agung, RT 02, Banjar Bali',
         isSynced: true,
         representativeName: 'NI KETUT SARI (Istri — 1 KK)',
@@ -117,8 +151,8 @@ class BastRepository extends ChangeNotifier {
         pbpNo: '51080644086900',
         waktu: 'Hari ini, 10:12 WITA',
         jenis: 'PERWAKILAN (BEDA KK)',
-        imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600',
-        ktpPhotoUrl: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+        imageUrl: 'assets/images/contoh_penerima_beras.jpg',
+        ktpPhotoUrl: 'assets/images/contoh_ktp.jpg',
         lokasi: 'Banjar Bali, RT 03 / RW 02, Buleleng',
         isSynced: true,
         representativeName: 'I KOMANG BUDIARTA (Kerabat — Surat Kuasa RT/Desa)',
@@ -137,8 +171,8 @@ class BastRepository extends ChangeNotifier {
         pbpNo: '51080652098400',
         waktu: 'Hari ini, 10:30 WITA',
         jenis: 'ALUR PENGGANTI (SPTJM)',
-        imageUrl: 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-        ktpPhotoUrl: 'https://images.unsplash.com/photo-1618042164219-62c820f10723?q=80&w=600',
+        imageUrl: 'assets/images/contoh_penerima_beras.jpg',
+        ktpPhotoUrl: 'assets/images/contoh_ktp.jpg',
         lokasi: 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali',
         isSynced: true,
         replacedName: 'I Gede Suardika (Alm — SPTJM Desa)',
@@ -157,8 +191,8 @@ class BastRepository extends ChangeNotifier {
         pbpNo: '51080615078000',
         waktu: 'Hari ini, 10:48 WITA',
         jenis: 'KOLEKTIF DAERAH 3T',
-        imageUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600',
-        ktpPhotoUrl: 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+        imageUrl: 'assets/images/contoh_penerima_beras.jpg',
+        ktpPhotoUrl: 'assets/images/contoh_ktp.jpg',
         kolektifVerificationPhotoUrl:
             'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600',
         lokasi: 'Dusun Pelosok Banjar Atas (Wilayah 3T), Buleleng',
@@ -235,6 +269,20 @@ class BastRepository extends ChangeNotifier {
     final index = _pbpList.indexWhere((k) => k.nik == nik);
     if (index != -1) {
       _pbpList[index] = _pbpList[index].copyWith(note: note);
+      notifyListeners();
+    }
+  }
+
+  /// Melengkapi foto verifikasi kolektif pada data BAST yang sebelumnya disimpan sementara
+  void updateKolektifVerificationPhoto(String recordId, String photoPath) {
+    final index = _records.indexWhere((r) => r.id == recordId || r.bastNo == recordId);
+    if (index != -1) {
+      _records[index] = _records[index].copyWith(
+        kolektifVerificationPhotoUrl: photoPath,
+        isSynced: true,
+        verificationNote:
+            'Penyaluran kolektif daerah 3T terverifikasi melalui Kamera Verifikasi Kolektif & GPS Geotag (tanpa TTD).',
+      );
       notifyListeners();
     }
   }

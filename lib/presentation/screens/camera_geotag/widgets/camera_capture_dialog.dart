@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../widgets/common/banpang_image.dart';
 import 'delivery_photo_guidance.dart';
 
 class CameraCaptureDialog extends StatefulWidget {
@@ -45,14 +46,11 @@ class _CameraCaptureDialogState extends State<CameraCaptureDialog> {
     super.initState();
     if (widget.isKtp) {
       _sampleImages = [
-        'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
-        'https://images.unsplash.com/photo-1618042164219-62c820f10723?q=80&w=600',
+        'assets/images/contoh_ktp.jpg',
       ];
     } else {
       _sampleImages = [
-        'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600',
-        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600',
+        'assets/images/contoh_penerima_beras.jpg',
       ];
     }
     _initHardwareCamera();
@@ -340,10 +338,10 @@ class _CameraCaptureDialogState extends State<CameraCaptureDialog> {
                       Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
-                            _sampleImages[_sampleIndex % _sampleImages.length],
+                          BanpangImage(
+                            imagePath: _sampleImages[_sampleIndex % _sampleImages.length],
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
+                            placeholder: Container(
                               color: const Color(0xFF1E293B),
                               child: const Center(
                                 child: Icon(Icons.camera_rounded, color: Colors.white38, size: 48),

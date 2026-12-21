@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../data/models/kpm_model.dart';
 import '../../../data/repositories/bast_repository.dart';
-import '../../widgets/common/app_confirmation_dialog.dart';
 import '../../widgets/common/banpang_image.dart';
 import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/center_alert.dart';
@@ -375,30 +374,10 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
   }
 
   Future<void> _handleSubmitBast() async {
-    // Khusus Penyaluran Kolektif: Wajib verifikasi menggunakan Kamera Verifikasi Kolektif
-    if (_isKolektif && (_kolektifVerificationPhotoPath == null || _kolektifVerificationPhotoPath!.isEmpty)) {
-      final openCamera = await AppConfirmationDialog.show(
-        context,
-        icon: Icons.camera_alt_rounded,
-        iconColor: const Color(0xFF059669),
-        iconBackgroundColor: const Color(0xFFECFDF5),
-        title: 'Kamera Verifikasi Kolektif Wajib Diisi',
-        message:
-            'Penyaluran Kolektif Daerah 3T wajib diverifikasi melalui pengambilan foto kamera verifikasi serah terima kolektif agar BAST sah.',
-        confirmText: 'Buka Kamera Verifikasi',
-        confirmColor: const Color(0xFF059669),
-        confirmTextColor: Colors.white,
-        cancelText: 'Batal',
-        stackedButtons: true,
-      );
+    final bool isPendingKolektifPhoto = _isKolektif &&
+        (_kolektifVerificationPhotoPath == null || _kolektifVerificationPhotoPath!.isEmpty);
 
-      if (openCamera == true) {
-        _openKolektifVerificationCamera();
-      }
-      return;
-    }
-
-    // Tampilkan Loading Sinkronisasi BAST
+    // Tampilkan Loading Penyimpanan / Sinkronisasi BAST
     setState(() => _isSubmitting = true);
 
     showDialog(
@@ -409,22 +388,26 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
         child: Dialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(color: Color(0xFFE88B00), strokeWidth: 3.5),
-                SizedBox(height: 18),
+                const CircularProgressIndicator(color: Color(0xFFE88B00), strokeWidth: 3.5),
+                const SizedBox(height: 18),
                 Text(
-                  'Mengirim Berita Acara (BAST)...',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+                  isPendingKolektifPhoto
+                      ? 'Menyimpan Data Kolektif...'
+                      : 'Mengirim Berita Acara (BAST)...',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
-                  'Menyinkronkan data GPS & foto bukti penyerahan ke Server Pusat BULOG & BAPANAS.',
+                  isPendingKolektifPhoto
+                      ? 'Menyimpan data penyaluran kolektif sementara. Foto verifikasi dapat dilengkapi belakangan di Riwayat.'
+                      : 'Menyinkronkan data GPS & foto bukti penyerahan ke Server Pusat BULOG & BAPANAS.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.3),
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), height: 1.3),
                 ),
               ],
             ),
@@ -433,7 +416,7 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
       ),
     );
 
-    await Future.delayed(const Duration(milliseconds: 1400));
+    await Future.delayed(const Duration(milliseconds: 1100));
     if (!mounted) return;
 
     final now = DateTime.now();
@@ -451,14 +434,16 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
       pbpNo: _currentKpm.nik.substring(0, 14.clamp(0, _currentKpm.nik.length)),
       waktu: 'Hari ini, ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WITA',
       jenis: widget.deliveryType,
-      imageUrl: widget.recipientPhotoUrl ?? 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
-      ktpPhotoUrl: widget.ktpPhotoUrl ?? 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+      imageUrl: widget.recipientPhotoUrl ?? 'assets/images/contoh_penerima_beras.jpg',
+      ktpPhotoUrl: widget.ktpPhotoUrl ?? 'assets/images/contoh_ktp.jpg',
       kolektifVerificationPhotoUrl: _kolektifVerificationPhotoPath,
       lokasi: '${_currentKpm.dusun}, Banjar Bali',
-      isSynced: true,
+      isSynced: !isPendingKolektifPhoto,
       replacedName: widget.replacedName ?? _currentKpm.namaPengganti,
       verificationNote: _isKolektif
-          ? 'Penyaluran kolektif daerah 3T terverifikasi melalui Kamera Verifikasi Kolektif & GPS Geotag (tanpa TTD).'
+          ? (isPendingKolektifPhoto
+              ? 'Data kolektif 3T telah disimpan sementara. Menunggu kelengkapan Foto Verifikasi Kolektif melalui menu Riwayat Transaksi.'
+              : 'Penyaluran kolektif daerah 3T terverifikasi melalui Kamera Verifikasi Kolektif & GPS Geotag (tanpa TTD).')
           : '${guidance.badgeLabel}: ${guidance.recipientExplanation}',
     );
     BastRepository.instance.addRecord(newRecord);
@@ -478,6 +463,7 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
         address: '${_currentKpm.alamat}, ${_currentKpm.dusun}',
         imageUrl: newRecord.imageUrl,
         kolektifVerificationPhotoUrl: _kolektifVerificationPhotoPath,
+        isPendingKolektifPhoto: isPendingKolektifPhoto,
       ),
     );
   }
@@ -485,8 +471,8 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isPengganti = widget.deliveryType.contains('PENGGANTI') || _currentKpm.isSptjm;
-    final String riceImg = widget.recipientPhotoUrl ?? 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600';
-    final String ktpImg = widget.ktpPhotoUrl ?? 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600';
+    final String riceImg = widget.recipientPhotoUrl ?? 'assets/images/contoh_penerima_beras.jpg';
+    final String ktpImg = widget.ktpPhotoUrl ?? 'assets/images/contoh_ktp.jpg';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -503,7 +489,9 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const DistributionTimeCard(),
+                    DistributionTimeCard(
+                      deliveryType: widget.deliveryType,
+                    ),
                     const SizedBox(height: 14),
                     BeneficiaryCard(
                       nama: _currentKpm.nama,
@@ -575,10 +563,21 @@ class _ReviewBastScreenState extends State<ReviewBastScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: _isSubmitting ? null : _handleSubmitBast,
-                  icon: const Icon(Icons.verified_rounded, size: 18, color: Color(0xFF0F172A)),
-                  label: const Text(
-                    'Sahkan & Terbitkan BAST',
-                    style: TextStyle(
+                  icon: Icon(
+                    (_isKolektif &&
+                            (_kolektifVerificationPhotoPath == null || _kolektifVerificationPhotoPath!.isEmpty))
+                        ? Icons.save_rounded
+                        : Icons.verified_rounded,
+                    size: 18,
+                    color: const Color(0xFF0F172A),
+                  ),
+                  label: Text(
+                    (_isKolektif &&
+                            (_kolektifVerificationPhotoPath == null || _kolektifVerificationPhotoPath!.isEmpty))
+                        ? 'Simpan Data'
+                        : 'Sahkan & Terbitkan BAST',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFF0F172A),

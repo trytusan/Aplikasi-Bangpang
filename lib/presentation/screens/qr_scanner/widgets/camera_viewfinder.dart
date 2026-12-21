@@ -23,6 +23,7 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
   late Animation<double> _laserPosition;
   MobileScannerController? _internalController;
   bool _isScanningNow = false;
+  String? _lastScannedValue;
 
   MobileScannerController get controller => widget.controller ?? _internalController!;
 
@@ -31,7 +32,7 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
     super.initState();
     if (widget.controller == null) {
       _internalController = MobileScannerController(
-        detectionSpeed: DetectionSpeed.noDuplicates,
+        detectionSpeed: DetectionSpeed.normal,
         facing: CameraFacing.back,
         torchEnabled: false,
       );
@@ -54,12 +55,28 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
     super.dispose();
   }
 
-  void toggleTorch() {
-    controller.toggleTorch();
+  Future<bool> toggleTorch() async {
+    try {
+      await controller.toggleTorch();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  void switchCamera() {
-    controller.switchCamera();
+  Future<void> switchCamera() async {
+    try {
+      await controller.switchCamera();
+    } catch (_) {}
+  }
+
+  void resetScan() {
+    if (mounted) {
+      setState(() {
+        _isScanningNow = false;
+        _lastScannedValue = null;
+      });
+    }
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -68,57 +85,49 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
     if (barcodes.isEmpty) return;
 
     final first = barcodes.first;
-    final value = first.rawValue ?? first.displayValue;
-    if (value == null || value.trim().isEmpty) return;
+    final value = (first.rawValue ?? first.displayValue)?.trim();
+    if (value == null || value.isEmpty) return;
+    if (value == _lastScannedValue) return;
 
-    setState(() => _isScanningNow = true);
+    setState(() {
+      _isScanningNow = true;
+      _lastScannedValue = value;
+    });
     HapticFeedback.heavyImpact();
 
-    widget.onCodeScanned?.call(value);
-    widget.onScanTriggered?.call();
+    if (widget.onCodeScanned != null) {
+      widget.onCodeScanned!(value);
+    } else {
+      widget.onScanTriggered?.call();
+    }
 
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) setState(() => _isScanningNow = false);
     });
   }
 
-  Future<void> _triggerManualTap() async {
-    if (_isScanningNow) return;
-    setState(() => _isScanningNow = true);
-    HapticFeedback.heavyImpact();
-
-    await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    setState(() => _isScanningNow = false);
-
-    widget.onScanTriggered?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: _triggerManualTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        width: double.infinity,
-        height: 250,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Stack(
-            alignment: Alignment.center,
-            fit: StackFit.expand,
-            children: [
+    return Container(
+      width: double.infinity,
+      height: 250,
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          alignment: Alignment.center,
+          fit: StackFit.expand,
+          children: [
               // 1. Live Feed Kamera Hardware Asli (Real Camera Stream)
               MobileScanner(
                 controller: controller,
@@ -287,8 +296,7 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
                   ),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -299,10 +307,7 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
       width: double.infinity,
       height: 250,
       decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: NetworkImage('https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600'),
-          fit: BoxFit.cover,
-        ),
+        color: Color(0xFF0F172A),
       ),
       child: Container(
         color: Colors.black.withValues(alpha: 0.65),
@@ -313,12 +318,12 @@ class CameraViewfinderState extends State<CameraViewfinder> with SingleTickerPro
             const Icon(Icons.photo_camera_front_rounded, size: 38, color: Color(0xFFF59E0B)),
             const SizedBox(height: 8),
             const Text(
-              'Mode Simulasi / Akses Kamera',
+              'Akses Kamera Belum Aktif',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
             ),
             const SizedBox(height: 4),
             Text(
-              'Izin kamera belum aktif ($errorName).\nKetuk untuk simulasi scan langsung atau gunakan tombol di bawah.',
+              'Izinkan kamera ($errorName) atau gunakan tombol Unggah Galeri / Input Manual.',
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white70, fontSize: 10, height: 1.3),
             ),

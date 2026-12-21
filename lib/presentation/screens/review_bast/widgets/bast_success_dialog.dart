@@ -10,6 +10,7 @@ class BastSuccessDialog extends StatelessWidget {
   final String address;
   final String imageUrl;
   final String? kolektifVerificationPhotoUrl;
+  final bool isPendingKolektifPhoto;
 
   const BastSuccessDialog({
     super.key,
@@ -18,8 +19,9 @@ class BastSuccessDialog extends StatelessWidget {
     this.nik = '5108065209840002',
     this.deliveryType = 'Alur Pengganti (SPTJM Sah)',
     this.address = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali',
-    this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
+    this.imageUrl = 'assets/images/contoh_penerima_beras.jpg',
     this.kolektifVerificationPhotoUrl,
+    this.isPendingKolektifPhoto = false,
   });
 
   @override
@@ -41,25 +43,34 @@ class BastSuccessDialog extends StatelessWidget {
               width: 68,
               height: 68,
               decoration: BoxDecoration(
-                color: const Color(0xFFD1FAE5),
+                color: isPendingKolektifPhoto ? const Color(0xFFFEF3C7) : const Color(0xFFD1FAE5),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFA7F3D0), width: 3),
+                border: Border.all(
+                  color: isPendingKolektifPhoto ? const Color(0xFFFDE68A) : const Color(0xFFA7F3D0),
+                  width: 3,
+                ),
               ),
-              child: const Center(
-                child: Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 44),
+              child: Center(
+                child: Icon(
+                  isPendingKolektifPhoto ? Icons.bookmark_added_rounded : Icons.check_circle_rounded,
+                  color: isPendingKolektifPhoto ? const Color(0xFFD97706) : const Color(0xFF059669),
+                  size: 42,
+                ),
               ),
             ),
             const SizedBox(height: 12),
 
-            const Text(
-              'Penyerahan Berhasil!',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+            Text(
+              isPendingKolektifPhoto ? 'Data Berhasil Disimpan!' : 'Penyerahan Berhasil!',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Data BAST telah diverifikasi dengan dokumentasi foto geotag dan berhasil disinkronkan ke server pusat BULOG.',
+            Text(
+              isPendingKolektifPhoto
+                  ? 'Data penyaluran kolektif telah disimpan. Anda dapat melengkapi Foto Verifikasi Kolektif nanti melalui menu Riwayat Transaksi.'
+                  : 'Data BAST telah diverifikasi dengan dokumentasi foto geotag dan berhasil disinkronkan ke server pusat BULOG.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B), height: 1.3),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), height: 1.3),
             ),
             const SizedBox(height: 14),
 

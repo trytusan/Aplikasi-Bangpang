@@ -32,6 +32,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => BastDetailSheet(
+        recordId: record.id,
         bastNo: record.bastNo,
         nama: record.nama,
         nik: record.nik,
@@ -57,7 +58,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: const CustomAppBar(
-        title: 'Riwayat Transaksi BAST',
+        title: 'Monitoring PBP',
         subtitle: 'Monitoring Penyerahan Beras Bapanas',
       ),
       body: SafeArea(

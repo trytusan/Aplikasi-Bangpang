@@ -25,7 +25,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
     required this.waktu,
     required this.jenis,
     this.alamat = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali, Kec. Buleleng',
-    this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
+    this.imageUrl = 'assets/images/contoh_penerima_beras.jpg',
     this.kolektifVerificationPhotoUrl,
   });
 
@@ -39,7 +39,7 @@ class BastDocumentPreviewDialog extends StatelessWidget {
     required String waktu,
     required String jenis,
     String alamat = 'Banjar Dinas Bale Agung, RT 02 / RW 01, Banjar Bali, Kec. Buleleng',
-    String imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
+    String imageUrl = 'assets/images/contoh_penerima_beras.jpg',
     String? kolektifVerificationPhotoUrl,
   }) {
     HapticFeedback.mediumImpact();

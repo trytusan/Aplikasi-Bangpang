@@ -1,6 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
+import 'package:zxing2/qrcode.dart';
 import '../../../data/models/kpm_model.dart';
+import '../../../data/repositories/bast_repository.dart';
 import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/center_alert.dart';
 import '../../widgets/common/custom_app_bar.dart';
@@ -25,17 +30,19 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   final GlobalKey<CameraViewfinderState> _viewfinderKey = GlobalKey<CameraViewfinderState>();
   int _activeTab = 0;
   bool _flashOn = false;
-  final TextEditingController _manualPbpController = TextEditingController(text: '5108051205780004');
+  bool _isDecodingGalleryQr = false;
+  final TextEditingController _manualPbpController = TextEditingController();
 
   late List<KpmModel> _availableKpmList;
-  late KpmModel _selectedKpm;
-  int _scanIndex = 0;
+  KpmModel? _selectedKpm;
 
   @override
   void initState() {
     super.initState();
-    _availableKpmList = KpmModel.sampleData;
-    _selectedKpm = _availableKpmList[0];
+    final repoList = BastRepository.instance.allPbp;
+    _availableKpmList = repoList.isNotEmpty ? repoList : KpmModel.sampleData;
+    // Data KPM belum tampil sebelum dilakukan scan QR / unggah foto QR / pencarian manual
+    _selectedKpm = null;
   }
 
   @override
@@ -48,30 +55,40 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     final query = rawCode.trim();
     if (query.isEmpty) return;
 
-    // Cari kecocokan di basis data KPM
+    // Cari kecocokan di basis data KPM (mendukung format NIK langsung maupun PBP|NIK|NAMA)
     KpmModel? match;
+    final lowerQuery = query.toLowerCase();
     for (final k in _availableKpmList) {
       if (k.nik == query ||
           query.contains(k.nik) ||
           k.noKk == query ||
           query.contains(k.noKk) ||
-          k.nama.toLowerCase() == query.toLowerCase()) {
+          lowerQuery.contains(k.nama.toLowerCase())) {
         match = k;
         break;
       }
     }
 
-    // Jika kode QR fisik baru yang tidak ada di sampel, parsing NIK / buat KPM dinamis
+    // Jika kode QR fisik baru yang belum ada di sampel, parsing NIK / buat KPM dinamis
     if (match == null) {
       final digits = query.replaceAll(RegExp(r'\D'), '');
       final formattedNik = digits.length >= 16
           ? digits.substring(0, 16)
           : (digits.isNotEmpty ? digits.padRight(16, '0') : '5108051205780099');
 
+      // Cek apakah ada nama di format "PBP|NIK|NAMA"
+      String parsedName = 'KPM TERPINDAI ($formattedNik)';
+      if (query.contains('|')) {
+        final parts = query.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+        if (parts.length >= 3) {
+          parsedName = parts[2].toUpperCase();
+        }
+      }
+
       match = KpmModel(
         nik: formattedNik,
         noKk: '5108051901080033',
-        nama: 'KPM FISIK ($formattedNik)',
+        nama: parsedName,
         alamat: 'Banjar Dinas Bale Agung, RT 01',
         dusun: 'Desa Banjar Bali',
       );
@@ -80,113 +97,131 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     _triggerScanSuccess(match);
   }
 
-  void _triggerScanSuccess([KpmModel? specificKpm]) {
+  void _triggerScanSuccess(KpmModel specificKpm) {
     HapticFeedback.heavyImpact();
     setState(() {
-      if (specificKpm != null) {
-        _selectedKpm = specificKpm;
-      } else {
-        _scanIndex = (_scanIndex + 1) % _availableKpmList.length;
-        _selectedKpm = _availableKpmList[_scanIndex];
-      }
-      _manualPbpController.text = _selectedKpm.nik;
+      _selectedKpm = specificKpm;
+      _manualPbpController.text = specificKpm.nik;
     });
 
     CenterAlert.showSuccess(
       context,
       title: 'QR KPM Terverifikasi',
-      message: '${_selectedKpm.nama} (${_selectedKpm.nik}) terdaftar sebagai penerima bantuan 10 Kg.',
+      message: '${specificKpm.nama} (${specificKpm.nik}) terdaftar sebagai penerima bantuan 10 Kg.',
     );
   }
 
-  void _handleUploadGallery() {
+  void _resetScan() {
     HapticFeedback.lightImpact();
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.photo_library_rounded, color: Color(0xFF1E3A8A), size: 20),
-                ),
-                const SizedBox(width: 10),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Pilih Berkas QR Undangan',
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-                    ),
-                    Text(
-                      'Ambil dari memori perangkat lokal',
-                      style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ..._availableKpmList.take(3).map((kpm) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: InkWell(
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _triggerScanSuccess(kpm);
-                  },
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDBEAFE),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF1E3A8A), size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(kpm.nama, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF0F172A))),
-                              const SizedBox(height: 2),
-                              Text('NIK: ${kpm.nik} • ${kpm.dusun}', style: const TextStyle(fontSize: 10.5, color: Color(0xFF059669), fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ],
-        ),
-      ),
-    );
+    _viewfinderKey.currentState?.resetScan();
+    setState(() {
+      _selectedKpm = null;
+      _manualPbpController.clear();
+    });
+  }
+
+  /// Mendecode teks QR Code dari bytes gambar PNG/JPG (berfungsi di Chrome Web, Android, iOS)
+  String? _decodeQrFromImageBytes(Uint8List bytes) {
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return null;
+
+    // Perkecil jika resolusi terlalu besar agar cepat dibaca di browser/HP
+    final img.Image target = (decoded.width > 1000 || decoded.height > 1000)
+        ? img.copyResize(
+            decoded,
+            width: decoded.width >= decoded.height ? 1000 : null,
+            height: decoded.height > decoded.width ? 1000 : null,
+          )
+        : decoded;
+
+    final int width = target.width;
+    final int height = target.height;
+    final pixels = Int32List(width * height);
+    int idx = 0;
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < width; x++) {
+        final pixel = target.getPixel(x, y);
+        pixels[idx++] = (pixel.a.toInt() << 24) |
+            (pixel.r.toInt() << 16) |
+            (pixel.g.toInt() << 8) |
+            pixel.b.toInt();
+      }
+    }
+
+    final source = RGBLuminanceSource(width, height, pixels);
+    final reader = QRCodeReader();
+
+    // Percobaan 1: HybridBinarizer (standar)
+    try {
+      final result = reader.decode(BinaryBitmap(HybridBinarizer(source)));
+      if (result.text.trim().isNotEmpty) return result.text.trim();
+    } catch (_) {}
+
+    // Percobaan 2: GlobalHistogramBinarizer (untuk foto agak redup/kontras rendah)
+    try {
+      final result = reader.decode(BinaryBitmap(GlobalHistogramBinarizer(source)));
+      if (result.text.trim().isNotEmpty) return result.text.trim();
+    } catch (_) {}
+
+    // Percobaan 3: InvertedLuminanceSource (jika QR warna terbalik)
+    try {
+      final result = reader.decode(BinaryBitmap(HybridBinarizer(InvertedLuminanceSource(source))));
+      if (result.text.trim().isNotEmpty) return result.text.trim();
+    } catch (_) {}
+
+    return null;
+  }
+
+  Future<void> _handleUploadGallery() async {
+    if (_isDecodingGalleryQr) return;
+    HapticFeedback.lightImpact();
+
+    try {
+      final picker = ImagePicker();
+      final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
+      if (picked == null) return;
+
+      setState(() => _isDecodingGalleryQr = true);
+
+      String? decodedValue;
+
+      // 1. Pada HP Android/iOS, coba decoder native mobile_scanner terlebih dahulu
+      if (!kIsWeb) {
+        try {
+          final capture = await _viewfinderKey.currentState?.controller.analyzeImage(picked.path);
+          if (capture != null && capture.barcodes.isNotEmpty) {
+            decodedValue = capture.barcodes.first.rawValue ?? capture.barcodes.first.displayValue;
+          }
+        } catch (_) {}
+      }
+
+      // 2. Decoder lintas platform (Chrome Web + fallback HP) berbasis zxing2
+      if (decodedValue == null || decodedValue.trim().isEmpty) {
+        final bytes = await picked.readAsBytes();
+        decodedValue = _decodeQrFromImageBytes(bytes);
+      }
+
+      if (!mounted) return;
+      setState(() => _isDecodingGalleryQr = false);
+
+      if (decodedValue != null && decodedValue.trim().isNotEmpty) {
+        _handleScannedCode(decodedValue);
+      } else {
+        CenterAlert.showWarning(
+          context,
+          title: 'QR Tidak Terbaca',
+          message: 'Tidak ditemukan kode QR yang valid pada gambar yang dipilih. Pastikan foto QR jelas dan tidak terpotong.',
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isDecodingGalleryQr = false);
+      CenterAlert.showWarning(
+        context,
+        title: 'Gagal Membaca Gambar QR',
+        message: 'Terjadi kendala saat memproses berkas gambar: $e',
+      );
+    }
   }
 
   void _handleManualSearch() {
@@ -212,10 +247,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasResult = _selectedKpm != null;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: const CustomAppBar(
-        title: 'Pindai Undangan PBP',
+        title: 'Pindai Barcode PBP',
         subtitle: 'Tahap 2: Pemindaian QR & Barcode KPM',
       ),
       body: SafeArea(
@@ -238,7 +275,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       // Kamera Viewfinder Hardware Asli (Real Camera Stream)
                       CameraViewfinder(
                         key: _viewfinderKey,
-                        onScanTriggered: () => _triggerScanSuccess(),
                         onCodeScanned: _handleScannedCode,
                       ),
                       const SizedBox(height: 12),
@@ -249,17 +285,28 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                           // Tombol Flash
                           Expanded(
                             child: InkWell(
-                              onTap: () {
+                              onTap: () async {
                                 HapticFeedback.lightImpact();
-                                _viewfinderKey.currentState?.toggleTorch();
-                                setState(() => _flashOn = !_flashOn);
-                                CenterAlert.show(
-                                  context,
-                                  title: _flashOn ? 'Lampu Flash Aktif' : 'Lampu Flash Mati',
-                                  message: _flashOn ? 'Pencahayaan kamera diaktifkan.' : 'Pencahayaan dinonaktifkan.',
-                                  type: CenterAlertType.info,
-                                  duration: const Duration(milliseconds: 1000),
-                                );
+                                final supported = await _viewfinderKey.currentState?.toggleTorch() ?? false;
+                                if (!context.mounted) return;
+                                if (supported) {
+                                  setState(() => _flashOn = !_flashOn);
+                                  CenterAlert.show(
+                                    context,
+                                    title: _flashOn ? 'Lampu Flash Aktif' : 'Lampu Flash Mati',
+                                    message: _flashOn ? 'Pencahayaan kamera diaktifkan.' : 'Pencahayaan dinonaktifkan.',
+                                    type: CenterAlertType.info,
+                                    duration: const Duration(milliseconds: 1000),
+                                  );
+                                } else {
+                                  CenterAlert.show(
+                                    context,
+                                    title: 'Flash Tidak Didukung',
+                                    message: 'Lampu flash hanya tersedia pada perangkat kamera HP yang mendukung.',
+                                    type: CenterAlertType.info,
+                                    duration: const Duration(milliseconds: 1200),
+                                  );
+                                }
                               },
                               borderRadius: BorderRadius.circular(14),
                               child: AnimatedContainer(
@@ -306,10 +353,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                           ),
                           const SizedBox(width: 10),
 
-                          // Tombol Galeri
+                          // Tombol Unggah Foto QR dari Galeri
                           Expanded(
                             child: InkWell(
-                              onTap: _handleUploadGallery,
+                              onTap: _isDecodingGalleryQr ? null : _handleUploadGallery,
                               borderRadius: BorderRadius.circular(14),
                               child: Container(
                                 height: 44,
@@ -325,14 +372,24 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                                     ),
                                   ],
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.photo_library_rounded, color: Color(0xFF1E3A8A), size: 18),
-                                    SizedBox(width: 8),
+                                    if (_isDecodingGalleryQr)
+                                      const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Color(0xFF1E3A8A),
+                                        ),
+                                      )
+                                    else
+                                      const Icon(Icons.photo_library_rounded, color: Color(0xFF1E3A8A), size: 18),
+                                    const SizedBox(width: 8),
                                     Text(
-                                      'Unggah Galeri',
-                                      style: TextStyle(
+                                      _isDecodingGalleryQr ? 'Membaca QR...' : 'Unggah Galeri',
+                                      style: const TextStyle(
                                         color: Color(0xFF1E3A8A),
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800,
@@ -421,10 +478,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 14),
 
-                    // Kartu Hasil Verifikasi KPM Interaktif
-                    KpmVerified(kpm: _selectedKpm),
+                    // Kartu Hasil Verifikasi KPM hanya muncul SETELAH berhasil di-scan / unggah foto QR / cari manual
+                    if (_selectedKpm != null) ...[
+                      const SizedBox(height: 14),
+                      KpmVerified(kpm: _selectedKpm!),
+                    ],
                   ],
                 ),
               ),
@@ -435,55 +494,81 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       bottomNavigationBar: BanpangBottomActionBar(
         child: Row(
           children: [
-            // Tombol Scan Ulang
+            // Tombol Scan Ulang / Reset
             Expanded(
               child: SizedBox(
                 height: 48,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     backgroundColor: const Color(0xFFF8FAFC),
                     foregroundColor: const Color(0xFF475569),
                     side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  onPressed: () {
-                    _triggerScanSuccess();
-                  },
-                  icon: const Icon(Icons.refresh_rounded, size: 18, color: Color(0xFF64748B)),
-                  label: const Text('Scan Acak', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                  onPressed: hasResult ? _resetScan : null,
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    size: 17,
+                    color: hasResult ? const Color(0xFF64748B) : const Color(0xFFCBD5E1),
+                  ),
+                  label: Text(
+                    'Scan Ulang',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: hasResult ? const Color(0xFF334155) : const Color(0xFF94A3B8),
+                    ),
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 10),
 
-            // Tombol Gunakan Hasil Scan
+            // Tombol Gunakan Hasil Scan (aktif hanya setelah data QR muncul)
             Expanded(
               flex: 2,
               child: SizedBox(
                 height: 48,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE88B00),
-                    foregroundColor: const Color(0xFF0F172A),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    backgroundColor: hasResult ? const Color(0xFFE88B00) : const Color(0xFFE2E8F0),
+                    foregroundColor: hasResult ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                    disabledBackgroundColor: const Color(0xFFE2E8F0),
+                    disabledForegroundColor: const Color(0xFF94A3B8),
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CameraGeotagScreen(
-                          kpm: _selectedKpm,
-                          deliveryType: widget.deliveryType,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF0F172A)),
-                  label: const Text(
-                    'Gunakan Hasil Scan',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), letterSpacing: -0.2),
+                  onPressed: hasResult
+                      ? () {
+                          HapticFeedback.lightImpact();
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CameraGeotagScreen(
+                                kpm: _selectedKpm!,
+                                deliveryType: widget.deliveryType,
+                              ),
+                            ),
+                          );
+                        }
+                      : null,
+                  icon: Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: hasResult ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                  ),
+                  label: Text(
+                    hasResult ? 'Gunakan Hasil Scan' : 'Pindai QR Terlebih Dahulu',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w900,
+                      color: hasResult ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
               ),

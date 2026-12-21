@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../../data/repositories/bast_repository.dart';
 import '../../../widgets/common/banpang_image.dart';
 import '../../../widgets/common/bast_document_preview_dialog.dart';
 import '../../../widgets/common/center_alert.dart';
+import '../../camera_geotag/widgets/camera_capture_dialog.dart';
+import '../../camera_geotag/widgets/delivery_photo_guidance.dart';
 
-class BastDetailSheet extends StatelessWidget {
+class BastDetailSheet extends StatefulWidget {
+  final String? recordId;
   final String bastNo;
   final String nama;
   final String nik;
@@ -22,6 +27,7 @@ class BastDetailSheet extends StatelessWidget {
 
   const BastDetailSheet({
     super.key,
+    this.recordId,
     required this.bastNo,
     required this.nama,
     required this.nik,
@@ -31,12 +37,84 @@ class BastDetailSheet extends StatelessWidget {
     required this.jenis,
     this.lokasi = 'Desa Banjar Bali, Buleleng',
     required this.imageUrl,
-    this.ktpPhotoUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+    this.ktpPhotoUrl = 'assets/images/contoh_ktp.jpg',
     this.kolektifVerificationPhotoUrl,
     this.replacedName,
     this.representativeName,
     this.verificationNote,
   });
+
+  @override
+  State<BastDetailSheet> createState() => _BastDetailSheetState();
+}
+
+class _BastDetailSheetState extends State<BastDetailSheet> {
+  String? _kolektifPhotoPath;
+  String? _verificationNote;
+
+  @override
+  void initState() {
+    super.initState();
+    _kolektifPhotoPath = widget.kolektifVerificationPhotoUrl;
+    _verificationNote = widget.verificationNote;
+  }
+
+  void _applyKolektifPhoto(String path) {
+    final targetId = widget.recordId ?? widget.bastNo;
+    BastRepository.instance.updateKolektifVerificationPhoto(targetId, path);
+    setState(() {
+      _kolektifPhotoPath = path;
+      _verificationNote =
+          'Penyaluran kolektif daerah 3T terverifikasi melalui Kamera Verifikasi Kolektif & GPS Geotag (tanpa TTD).';
+    });
+    CenterAlert.showSuccess(
+      context,
+      title: 'Foto Verifikasi Kolektif Tersimpan',
+      message: 'Data BAST "${widget.bastNo}" kini resmi terverifikasi dengan foto kolektif.',
+    );
+  }
+
+  void _openKolektifCamera() {
+    HapticFeedback.lightImpact();
+    final guidance = DeliveryPhotoGuidance.fromDeliveryType(widget.jenis);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CameraCaptureDialog(
+        title: 'Kamera Verifikasi Kolektif 3T',
+        guideText:
+            'Verifikasi Kolektif: Pastikan wajah Kepala Dusun / Perwakilan Wilayah, Berita Acara Kolektif, dan beras bantuan tampak jelas.',
+        isKtp: false,
+        guidance: guidance,
+        onPhotoCaptured: (newPath) {
+          _applyKolektifPhoto(newPath);
+        },
+      ),
+    );
+  }
+
+  Future<void> _pickKolektifFromGallery() async {
+    try {
+      HapticFeedback.lightImpact();
+      final picker = ImagePicker();
+      final XFile? photo = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+      if (photo != null && mounted) {
+        _applyKolektifPhoto(photo.path);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      CenterAlert.showWarning(
+        context,
+        title: 'Gagal Membuka Galeri',
+        message: 'Tidak dapat mengakses berkas foto: $e',
+      );
+    }
+  }
 
   void _showPhotoPreview(BuildContext context, String title, String path) {
     HapticFeedback.lightImpact();
@@ -75,13 +153,12 @@ class BastDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String jenisUpper = jenis.toUpperCase();
+    final String jenisUpper = widget.jenis.toUpperCase();
     final bool isPengganti = jenisUpper.contains('PENGGANTI');
     final bool isBedaKk = jenisUpper.contains('BEDA KK');
     final bool isPerwakilan = jenisUpper.contains('PERWAKILAN');
     final bool isKolektif = jenisUpper.contains('KOLEKTIF') || jenisUpper.contains('3T');
-    final bool hasKolektifPhoto =
-        kolektifVerificationPhotoUrl != null && kolektifVerificationPhotoUrl!.isNotEmpty;
+    final bool hasKolektifPhoto = _kolektifPhotoPath != null && _kolektifPhotoPath!.isNotEmpty;
 
     final Color badgeBg = isPengganti
         ? const Color(0xFFFFF1F2)
@@ -145,7 +222,7 @@ class BastDetailSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    bastNo,
+                    widget.bastNo,
                     style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
@@ -173,9 +250,9 @@ class BastDetailSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       GestureDetector(
-                        onTap: () => _showPhotoPreview(context, 'Foto Penerima Bersama Beras', imageUrl),
+                        onTap: () => _showPhotoPreview(context, 'Foto Penerima Bersama Beras', widget.imageUrl),
                         child: BanpangImage(
-                          imagePath: imageUrl,
+                          imagePath: widget.imageUrl,
                           width: 64,
                           height: 64,
                           borderRadius: BorderRadius.circular(12),
@@ -187,7 +264,7 @@ class BastDetailSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              nama,
+                              widget.nama,
                               style: const TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w900,
@@ -196,7 +273,7 @@ class BastDetailSheet extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'NIK: $nik',
+                              'NIK: ${widget.nik}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontFamily: 'monospace',
@@ -213,7 +290,7 @@ class BastDetailSheet extends StatelessWidget {
                                 border: Border.all(color: badgeBorder),
                               ),
                               child: Text(
-                                jenis,
+                                widget.jenis,
                                 style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, color: badgeText),
                               ),
                             ),
@@ -224,8 +301,103 @@ class BastDetailSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
+                  // Banner Aksi Lengkapi Foto Verifikasi Kolektif (Jika Disimpan Dulu)
+                  if (isKolektif && !hasKolektifPhoto) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.camera_alt_rounded, size: 16, color: Color(0xFFD97706)),
+                              SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Lengkapi Foto Verifikasi Kolektif',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF92400E),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Data kolektif ini baru disimpan sementara. Ambil atau unggah foto verifikasi kolektif sekarang untuk mengesahkan BAST.',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Color(0xFFB45309),
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: SizedBox(
+                                  height: 38,
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF1E3A8A),
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onPressed: _openKolektifCamera,
+                                    icon: const Icon(Icons.photo_camera_rounded, size: 15),
+                                    label: const Text(
+                                      'Buka Kamera',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                flex: 2,
+                                child: SizedBox(
+                                  height: 38,
+                                  child: OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: const Color(0xFF1E3A8A),
+                                      side: const BorderSide(color: Color(0xFFBFDBFE)),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onPressed: _pickKolektifFromGallery,
+                                    icon: const Icon(Icons.photo_library_rounded, size: 15),
+                                    label: const Text(
+                                      'Galeri',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // Keterangan Metode Verifikasi Fitur Penyaluran
-                  if (verificationNote != null && verificationNote!.isNotEmpty) ...[
+                  if (_verificationNote != null && _verificationNote!.isNotEmpty) ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(11),
@@ -253,7 +425,7 @@ class BastDetailSheet extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  verificationNote!,
+                                  _verificationNote!,
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     color: Color(0xFF334155),
@@ -280,33 +452,42 @@ class BastDetailSheet extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        _rowItem('Nomor Registrasi PBP', pbp),
+                        _rowItem('Nomor Registrasi PBP', widget.pbp),
                         const Divider(height: 12),
-                        _rowItem('Nomor Kartu Keluarga', noKk),
-                        if (representativeName != null && representativeName!.isNotEmpty) ...[
+                        _rowItem('Nomor Kartu Keluarga', widget.noKk),
+                        if (widget.representativeName != null && widget.representativeName!.isNotEmpty) ...[
                           const Divider(height: 12),
                           _rowItem(
                             isKolektif ? 'Penanggung Jawab 3T' : 'Penerima Perwakilan',
-                            representativeName!,
+                            widget.representativeName!,
                           ),
                         ],
-                        if (replacedName != null && replacedName!.isNotEmpty) ...[
+                        if (widget.replacedName != null && widget.replacedName!.isNotEmpty) ...[
                           const Divider(height: 12),
-                          _rowItem('KPM Digantikan (SPTJM)', replacedName!),
+                          _rowItem('KPM Digantikan (SPTJM)', widget.replacedName!),
                         ],
                         const Divider(height: 12),
-                        _rowItem('Waktu Penyerahan', waktu),
+                        _rowItem('Waktu Penyerahan', widget.waktu),
                         const Divider(height: 12),
                         _rowItem('Komoditas', '10 Kg Beras Medium CPP'),
                         const Divider(height: 12),
-                        _rowItem('Titik Lokasi', lokasi),
+                        _rowItem('Titik Lokasi', widget.lokasi),
                         const Divider(height: 12),
                         _rowItem(
                           'Metode Pengesahan',
-                          isKolektif ? 'Kamera Verifikasi Kolektif & Geotag' : 'Dokumentasi Foto & Geotag Sah',
+                          isKolektif
+                              ? (hasKolektifPhoto
+                                  ? 'Kamera Verifikasi Kolektif & Geotag'
+                                  : 'Disimpan Sementara (Menunggu Foto Kolektif)')
+                              : 'Dokumentasi Foto & Geotag Sah',
                         ),
                         const Divider(height: 12),
-                        _rowItem('Status Sinkronisasi', 'Tersinkronisasi ke Server BULOG'),
+                        _rowItem(
+                          'Status Sinkronisasi',
+                          (isKolektif && !hasKolektifPhoto)
+                              ? 'Tersimpan Lokal (Menunggu Foto)'
+                              : 'Tersinkronisasi ke Server BULOG',
+                        ),
                       ],
                     ),
                   ),
@@ -329,7 +510,7 @@ class BastDetailSheet extends StatelessWidget {
                         child: _photoThumb(
                           context: context,
                           label: 'Foto Beras & Penerima',
-                          path: imageUrl,
+                          path: widget.imageUrl,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -337,7 +518,7 @@ class BastDetailSheet extends StatelessWidget {
                         child: _photoThumb(
                           context: context,
                           label: isPengganti ? 'KTP Pengganti / SPTJM' : 'Foto Fisik KTP / KK',
-                          path: ktpPhotoUrl,
+                          path: widget.ktpPhotoUrl,
                         ),
                       ),
                       if (hasKolektifPhoto) ...[
@@ -346,7 +527,7 @@ class BastDetailSheet extends StatelessWidget {
                           child: _photoThumb(
                             context: context,
                             label: 'Kamera Verif. 3T',
-                            path: kolektifVerificationPhotoUrl!,
+                            path: _kolektifPhotoPath!,
                             highlightGreen: true,
                           ),
                         ),
@@ -373,7 +554,7 @@ class BastDetailSheet extends StatelessWidget {
                     CenterAlert.showInfo(
                       context,
                       title: 'Tautan Berhasil Disalin',
-                      message: 'Tautan dokumen "$bastNo" siap dibagikan.',
+                      message: 'Tautan dokumen "${widget.bastNo}" siap dibagikan.',
                     );
                   },
                   icon: const Icon(Icons.share_rounded, size: 16, color: Color(0xFF1E3A8A)),
@@ -397,16 +578,16 @@ class BastDetailSheet extends StatelessWidget {
                     Navigator.pop(context);
                     BastDocumentPreviewDialog.show(
                       context,
-                      bastNo: bastNo,
-                      nama: nama,
-                      nik: nik,
-                      noKk: noKk,
-                      pbpNo: pbp,
-                      waktu: waktu,
-                      jenis: jenis,
-                      alamat: lokasi,
-                      imageUrl: imageUrl,
-                      kolektifVerificationPhotoUrl: kolektifVerificationPhotoUrl,
+                      bastNo: widget.bastNo,
+                      nama: widget.nama,
+                      nik: widget.nik,
+                      noKk: widget.noKk,
+                      pbpNo: widget.pbp,
+                      waktu: widget.waktu,
+                      jenis: widget.jenis,
+                      alamat: widget.lokasi,
+                      imageUrl: widget.imageUrl,
+                      kolektifVerificationPhotoUrl: _kolektifPhotoPath,
                     );
                   },
                   icon: const Icon(Icons.picture_as_pdf_rounded, size: 16, color: Color(0xFFFDE68A)),

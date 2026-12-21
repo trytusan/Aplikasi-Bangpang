@@ -12,7 +12,7 @@ class RecipientPhotoCard extends StatelessWidget {
 
   const RecipientPhotoCard({
     super.key,
-    this.imageUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600',
+    this.imageUrl = 'assets/images/contoh_penerima_beras.jpg',
     required this.guidance,
     this.onRetake,
     this.onPickGallery,
@@ -285,8 +285,8 @@ class RecipientPhotoCard extends StatelessWidget {
                   height: 42,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE88B00),
-                      foregroundColor: const Color(0xFF0F172A),
+                      backgroundColor: const Color(0xFF1E3A8A),
+                      foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -299,7 +299,7 @@ class RecipientPhotoCard extends StatelessWidget {
                     label: const Text(
                       'Buka Kamera',
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900),
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ),

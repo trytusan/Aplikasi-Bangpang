@@ -2,9 +2,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Helper ImageProvider yang kompatibel untuk Network URL, Local File (Kamera HP), dan Web Blob.
+/// Helper ImageProvider yang kompatibel untuk Asset lokal, Network URL, Local File (Kamera HP), dan Web Blob.
 ImageProvider banpangImageProvider(String imagePath) {
   final trimmed = imagePath.trim();
+  if (trimmed.startsWith('assets/')) {
+    return AssetImage(trimmed);
+  }
   if (trimmed.startsWith('http://') ||
       trimmed.startsWith('https://') ||
       (kIsWeb && trimmed.startsWith('blob:'))) {
@@ -46,7 +49,15 @@ class BanpangImage extends StatelessWidget {
 
     final trimmed = imagePath.trim();
 
-    if (trimmed.startsWith('http://') ||
+    if (trimmed.startsWith('assets/')) {
+      imageWidget = Image.asset(
+        trimmed,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, __, ___) => _errorWidget(),
+      );
+    } else if (trimmed.startsWith('http://') ||
         trimmed.startsWith('https://') ||
         (kIsWeb && trimmed.startsWith('blob:'))) {
       imageWidget = Image.network(

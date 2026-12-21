@@ -12,7 +12,7 @@ class KtpPhotoCard extends StatelessWidget {
 
   const KtpPhotoCard({
     super.key,
-    this.imageUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600',
+    this.imageUrl = 'assets/images/contoh_ktp.jpg',
     required this.guidance,
     this.onRetake,
     this.onPickGallery,

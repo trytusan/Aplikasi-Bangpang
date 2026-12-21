@@ -33,8 +33,8 @@ class CameraGeotagScreen extends StatefulWidget {
 class _CameraGeotagScreenState extends State<CameraGeotagScreen> {
   late KpmModel _currentKpm;
   late final DeliveryPhotoGuidance _guidance;
-  String _ktpPhotoUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=600';
-  String _recipientPhotoUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=600';
+  String _ktpPhotoUrl = 'assets/images/contoh_ktp.jpg';
+  String _recipientPhotoUrl = 'assets/images/contoh_penerima_beras.jpg';
 
   @override
   void initState() {

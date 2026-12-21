@@ -29,14 +29,65 @@ class BeneficiaryCard extends StatelessWidget {
     this.isPengganti = false,
     this.isKolektif = false,
     this.replacedName,
-    this.ricePhotoUrl = 'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=200',
-    this.sptjmPhotoUrl = 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?q=80&w=200',
+    this.ricePhotoUrl = 'assets/images/contoh_penerima_beras.jpg',
+    this.sptjmPhotoUrl = 'assets/images/contoh_ktp.jpg',
     this.kolektifVerificationPhotoUrl,
     this.onTapKolektifCamera,
     this.onTapKolektifPreview,
     this.onTapRicePhoto,
     this.onTapSptjmPhoto,
   });
+
+  String _statusChipLabel() {
+    final upper = jenis.toUpperCase();
+    if (isPengganti || upper.contains('PENGGANTI') || upper.contains('SPTJM')) {
+      return 'Pengganti SPTJM';
+    }
+    if (isKolektif || upper.contains('KOLEKTIF') || upper.contains('3T')) {
+      return 'Kolektif Daerah 3T';
+    }
+    if (upper.contains('BEDA KK') || upper.contains('BEDAKK')) {
+      return 'Perwakilan (Beda KK)';
+    }
+    if (upper.contains('1 KK') || upper.contains('1KK') || upper.contains('PERWAKILAN')) {
+      return 'Perwakilan (1 KK)';
+    }
+    return 'PBP Normal';
+  }
+
+  Color _statusChipBgColor() {
+    final upper = jenis.toUpperCase();
+    if (isPengganti || upper.contains('PENGGANTI') || upper.contains('SPTJM')) {
+      return const Color(0xFFFFF1F2);
+    }
+    if (isKolektif || upper.contains('KOLEKTIF') || upper.contains('3T')) {
+      return const Color(0xFFECFDF5);
+    }
+    if (upper.contains('BEDA KK') || upper.contains('BEDAKK')) {
+      return const Color(0xFFF3E8FF);
+    }
+    if (upper.contains('1 KK') || upper.contains('1KK') || upper.contains('PERWAKILAN')) {
+      return const Color(0xFFEFF6FF);
+    }
+    return const Color(0xFFFEF3C7);
+  }
+
+  Color _statusChipTextColor() {
+    final upper = jenis.toUpperCase();
+    if (isPengganti || upper.contains('PENGGANTI') || upper.contains('SPTJM')) {
+      return const Color(0xFFBE123C);
+    }
+    if (isKolektif || upper.contains('KOLEKTIF') || upper.contains('3T')) {
+      return const Color(0xFF047857);
+    }
+    if (upper.contains('BEDA KK') || upper.contains('BEDAKK')) {
+      return const Color(0xFF6B21A8);
+    }
+    if (upper.contains('1 KK') || upper.contains('1KK') || upper.contains('PERWAKILAN')) {
+      return const Color(0xFF1D4ED8);
+    }
+    return const Color(0xFFB45309);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,22 +115,28 @@ class BeneficiaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.badge_rounded, size: 20, color: Color(0xFF1E3A8A)),
-                  SizedBox(width: 8),
-                  Text(
-                    'Data Penerima Manfaat',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF0F172A),
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.badge_rounded, size: 19, color: Color(0xFF1E3A8A)),
+                    SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        'Data Penerima Manfaat',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
                   color: const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(8),
@@ -104,63 +161,40 @@ class BeneficiaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Profil Penerima
-          Row(
+          // Profil Penerima (Tanpa Foto Profil)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  image: DecorationImage(
-                    image: banpangImageProvider(ricePhotoUrl),
-                    fit: BoxFit.cover,
-                  ),
-                ),
+              Text(
+                nama,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      nama,
-                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: _statusChipBgColor(),
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    const SizedBox(height: 2),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: isPengganti ? const Color(0xFFFEF3C7) : const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            isPengganti
-                                ? 'KPM Pengganti Sah'
-                                : (isKolektif ? 'Penyaluran Kolektif 3T' : 'PBP Terverifikasi'),
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: isPengganti
-                                  ? const Color(0xFFB45309)
-                                  : (isKolektif ? const Color(0xFF047857) : const Color(0xFF1E3A8A)),
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'NIK: $nik',
-                          style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Color(0xFF475569), fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                    child: Text(
+                      _statusChipLabel(),
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: _statusChipTextColor(),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    'NIK: $nik',
+                    style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Color(0xFF475569), fontWeight: FontWeight.w600),
+                  ),
+                ],
               ),
             ],
           ),
@@ -416,15 +450,15 @@ class BeneficiaryCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                         decoration: BoxDecoration(
-                          color: hasKolektifPhoto ? const Color(0xFF059669) : const Color(0xFFD1FAE5),
+                          color: hasKolektifPhoto ? const Color(0xFF059669) : const Color(0xFFFEF3C7),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          hasKolektifPhoto ? '✓ Terverifikasi' : 'Wajib',
+                          hasKolektifPhoto ? '✓ Terverifikasi' : 'Bisa Menyusul',
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w900,
-                            color: hasKolektifPhoto ? Colors.white : const Color(0xFF047857),
+                            color: hasKolektifPhoto ? Colors.white : const Color(0xFFB45309),
                           ),
                         ),
                       ),
@@ -432,7 +466,7 @@ class BeneficiaryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   const Text(
-                    'Verifikasi penyaluran kolektif daerah 3T dilakukan menggunakan foto kamera serah terima bersama Kepala Dusun / Berita Acara Kolektif BULOG.',
+                    'Anda dapat langsung menekan "Simpan Data" terlebih dahulu dan melengkapi foto verifikasi kolektif bersama Kepala Dusun melalui menu Riwayat Transaksi, atau ambil foto sekarang.',
                     style: TextStyle(
                       fontSize: 10,
                       color: Color(0xFF047857),
