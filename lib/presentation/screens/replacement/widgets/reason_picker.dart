@@ -14,8 +14,42 @@ class ReasonPicker extends StatelessWidget {
     required this.onSelectReason,
   });
 
+  static const List<String> reasons = [
+    'Meninggal Dunia',
+    'Alamat Tidak Ditemukan',
+    'Sudah Mampu',
+    'ASN',
+    'TNI',
+    'Polri',
+  ];
+
+  String _normalizedValue() {
+    if (selectedReason == 'Meninggal') return 'Meninggal Dunia';
+    if (reasons.contains(selectedReason)) return selectedReason;
+    return reasons.first;
+  }
+
+  String _helperNote(String value) {
+    switch (value) {
+      case 'Meninggal Dunia':
+        return 'Memerlukan surat keterangan kematian atau SPTJM resmi dari Desa/Kelurahan.';
+      case 'Alamat Tidak Ditemukan':
+        return 'Memerlukan keterangan RT/RW setempat dan SPTJM resmi Desa/Kelurahan.';
+      case 'Sudah Mampu':
+        return 'Pengalihan kepada warga yang lebih berhak sesuai Berita Acara & SPTJM Desa.';
+      case 'ASN':
+      case 'TNI':
+      case 'Polri':
+        return 'PBP berstatus $value tidak memenuhi syarat penerima CPP; wajib lampirkan SPTJM Desa.';
+      default:
+        return 'Memerlukan dokumen SPTJM resmi yang disahkan Kepala Desa/Kelurahan.';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final currentValue = _normalizedValue();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -71,37 +105,66 @@ class ReasonPicker extends StatelessWidget {
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
             children: [
               TextSpan(text: '* ', style: TextStyle(color: Color(0xFFE11D48))),
-              TextSpan(text: '(Wajib Sesuai Juknis)', style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+              TextSpan(
+                text: '(Wajib Sesuai Juknis)',
+                style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 8),
 
+        // Dropdown Fungsional Alasan Penggantian PBP
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.person_pin_outlined, size: 18, color: Color(0xFFD97706)),
-                  const SizedBox(width: 8),
-                  Text(
-                    selectedReason == 'Meninggal' ? 'Meninggal Dunia' : selectedReason,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-                  ),
-                ],
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: currentValue,
+              isExpanded: true,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF64748B)),
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
               ),
-              const Icon(Icons.keyboard_arrow_down, color: Color(0xFF64748B)),
-            ],
+              items: reasons.map((reason) {
+                return DropdownMenuItem<String>(
+                  value: reason,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.person_pin_outlined, size: 18, color: Color(0xFFD97706)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          reason,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) {
+                  onSelectReason(val);
+                }
+              },
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
 
         Container(
           padding: const EdgeInsets.all(10),
@@ -109,57 +172,29 @@ class ReasonPicker extends StatelessWidget {
             color: const Color(0xFFEFF6FF),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Row(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, size: 14, color: Color(0xFF2563EB)),
-              SizedBox(width: 8),
-              Text(
-                'Memerlukan surat keterangan kematian atau SPTJM resmi.',
-                style: TextStyle(fontSize: 9.5, color: Color(0xFF1E3A8A), fontWeight: FontWeight.w600),
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.info_outline, size: 14, color: Color(0xFF2563EB)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _helperNote(currentValue),
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    color: Color(0xFF1E3A8A),
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
-
-        const Text('Pilihan Alasan Cepat:', style: TextStyle(fontSize: 9.5, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            _chip('Alamat Tidak Ditemukan'),
-            _chip('Sudah Mampu'),
-            _chip('ASN'),
-            _chip('TNI'),
-            _chip('Polri'),
-            _chip('Meninggal'),
-          ],
-        ),
       ],
-    );
-  }
-
-  Widget _chip(String label) {
-    final bool isSelected = selectedReason == label;
-    return GestureDetector(
-      onTap: () => onSelectReason(label),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE88B00) : const Color(0xFFEFF6FF),
-          borderRadius: BorderRadius.circular(20),
-          border: isSelected ? null : Border.all(color: const Color(0xFFDBEAFE)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            color: isSelected ? Colors.black : const Color(0xFF1E3A8A),
-          ),
-        ),
-      ),
     );
   }
 }

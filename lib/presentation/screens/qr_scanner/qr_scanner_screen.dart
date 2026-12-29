@@ -10,6 +10,7 @@ import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/center_alert.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../camera_geotag/camera_geotag_screen.dart';
+import '../replacement/replacement_screen.dart';
 import 'widgets/camera_viewfinder.dart';
 import 'widgets/kpm_verified.dart';
 import 'widgets/qr_tab_switcher.dart';
@@ -544,13 +545,18 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   onPressed: hasResult
                       ? () {
                           HapticFeedback.lightImpact();
+                          final upperType = widget.deliveryType.toUpperCase();
+                          final isPengganti =
+                              upperType.contains('PENGGANTI') || upperType.contains('SPTJM');
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => CameraGeotagScreen(
-                                kpm: _selectedKpm!,
-                                deliveryType: widget.deliveryType,
-                              ),
+                              builder: (_) => isPengganti
+                                  ? ReplacementScreen(originalKpm: _selectedKpm!)
+                                  : CameraGeotagScreen(
+                                      kpm: _selectedKpm!,
+                                      deliveryType: widget.deliveryType,
+                                    ),
                             ),
                           );
                         }

@@ -10,7 +10,12 @@ import 'widgets/recipient_form.dart';
 import 'widgets/sptjm_card.dart';
 
 class ReplacementScreen extends StatefulWidget {
-  const ReplacementScreen({super.key});
+  final KpmModel? originalKpm;
+
+  const ReplacementScreen({
+    super.key,
+    this.originalKpm,
+  });
 
   @override
   State<ReplacementScreen> createState() => _ReplacementScreenState();
@@ -18,7 +23,7 @@ class ReplacementScreen extends StatefulWidget {
 
 class _ReplacementScreenState extends State<ReplacementScreen> {
   bool _useMusdesData = true;
-  String _selectedReason = 'Meninggal';
+  String _selectedReason = 'Meninggal Dunia';
   String _sptjmFile = 'SPTJM-510806-2024-008.PDF';
 
   final _namaPenggantiController = TextEditingController(text: 'LUH SUMANTRI ARYANI');
@@ -104,14 +109,17 @@ class _ReplacementScreenState extends State<ReplacementScreen> {
       return;
     }
 
+    final String originalName = widget.originalKpm?.nama ?? 'I GEDE SUARDIKA';
+    final String replacedLabel = '$originalName ($_selectedReason)';
+
     final penggantiKpm = KpmModel(
       nik: _nikPenggantiController.text.trim(),
       noKk: _noKkPenggantiController.text.trim(),
       nama: _namaPenggantiController.text.trim().toUpperCase(),
       alamat: _alamatPengganti,
-      dusun: 'Desa Banjar Bali',
+      dusun: widget.originalKpm?.dusun ?? 'Desa Banjar Bali',
       isSptjm: true,
-      namaPengganti: 'I Gede Suardika (Alm)',
+      namaPengganti: replacedLabel,
     );
 
     Navigator.push(
@@ -120,7 +128,7 @@ class _ReplacementScreenState extends State<ReplacementScreen> {
         builder: (_) => CameraGeotagScreen(
           kpm: penggantiKpm,
           deliveryType: 'ALUR PENGGANTI (SPTJM)',
-          replacedName: 'I Gede Suardika (Alm)',
+          replacedName: replacedLabel,
         ),
       ),
     );
@@ -176,7 +184,10 @@ class _ReplacementScreenState extends State<ReplacementScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    const OriginalPbpCard(),
+                    OriginalPbpCard(
+                      originalKpm: widget.originalKpm,
+                      onChangeData: () => Navigator.pop(context),
+                    ),
                     const SizedBox(height: 12),
 
                     ReasonPicker(

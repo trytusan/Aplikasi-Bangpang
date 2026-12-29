@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../../widgets/common/bottom_action_bar.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../qr_scanner/qr_scanner_screen.dart';
-import '../replacement/replacement_screen.dart';
 import 'widgets/delivery_info.dart';
 import 'widgets/delivery_option.dart';
 import 'widgets/step_progress.dart';
@@ -113,7 +112,7 @@ class _DeliveryTypeScreenState extends State<DeliveryTypeScreen> {
                     DeliveryOption(
                       id: 'NORMAL',
                       title: 'Normal (PBP Langsung)',
-                      badge: 'Paling Sering',
+                      badge: 'Penerima Langsung/KK Asli',
                       badgeColor: const Color(0xFFFEF3C7),
                       badgeTextColor: const Color(0xFFB45309),
                       icon: Icons.how_to_reg_rounded,
@@ -263,38 +262,29 @@ class _DeliveryTypeScreenState extends State<DeliveryTypeScreen> {
                 ),
                 onPressed: () {
                   HapticFeedback.lightImpact();
-                  if (_selectedOption == 'PENGGANTI') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ReplacementScreen()),
-                    );
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => QrScannerScreen(
-                          deliveryType: _selectedDeliveryTypeCode,
-                        ),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => QrScannerScreen(
+                        deliveryType: _selectedDeliveryTypeCode,
                       ),
-                    );
-                  }
+                    ),
+                  );
                 },
-                child: Row(
+                child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      _selectedOption == 'PENGGANTI'
-                          ? 'Lanjut ke Form SPTJM'
-                          : 'Lanjut ke Scan PBP',
-                      style: const TextStyle(
+                      'Lanjut ke Scan PBP',
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF0F172A),
                         letterSpacing: -0.2,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_rounded, size: 18, color: Color(0xFF0F172A)),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded, size: 18, color: Color(0xFF0F172A)),
                   ],
                 ),
               ),
